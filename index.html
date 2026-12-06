@@ -207,6 +207,24 @@
   .tdel{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;background:var(--brown);color:#fff;font-style:normal;font-size:11px;display:grid;place-items:center}
   .ghost-btn{background:transparent;border:2px solid var(--card-b);color:var(--ink);text-decoration:none;font-size:13px;white-space:nowrap}
   label.btn{display:block}
+  .sheet{max-height:92vh;overflow-y:auto}
+
+  /* ===== GESER KARTU ===== */
+  .sw{position:relative;border-radius:14px;overflow:hidden;max-height:220px;transition:max-height .3s,opacity .25s,margin .3s}
+  .sw::before,.sw::after{position:absolute;inset:0;display:flex;align-items:center;font-size:13px;font-weight:800;color:#fff;opacity:0;transition:opacity .15s;border-radius:14px}
+  .sw::before{content:attr(data-r);padding-left:18px;background:var(--green)}
+  .sw::after{content:attr(data-l);justify-content:flex-end;padding-right:18px;background:#c0452f}
+  .sw.go-r::before,.sw.go-l::after{opacity:1}
+  .sw.leave{max-height:0;opacity:0;margin:-5px 0}
+  .sw>.item{position:relative;z-index:1;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+  .sw.dragging>.item{transition:none}
+  .pin{font-size:12px}
+  .item.pinned{border-color:var(--orange)}
+  .swipe-hint{font-size:11px;color:var(--muted);text-align:center;margin-top:10px}
+  .btn.pin-btn{background:transparent;border:2px solid var(--card-b);color:var(--ink);padding:10px 14px}
+  .btn.pin-btn.on{background:var(--orange);border-color:var(--orange);color:#fff}
+  .vstat.wide{grid-column:1/-1;cursor:pointer}
+  .vstat.wide:active{transform:scale(.98)}
 </style>
 </head>
 <body>
@@ -214,7 +232,7 @@
 <div class="app">
   <header>
     <div><span class="badge" id="badge">gurun</span><h1 id="greet">Halo</h1><p id="today"></p></div>
-    <div class="hdr-r"><div class="stat" id="stat"></div><button class="theme-btn" id="themeBtn" onclick="openTheme()" title="Tema"></button></div>
+    <div class="hdr-r"><div class="stat" id="stat"></div><button class="theme-btn" id="themeBtn" onclick="openTheme()" title="Tema &amp; Data"></button></div>
   </header>
   <div class="days" id="days"></div>
 
@@ -292,6 +310,7 @@
     <div class="chips" id="catPick"></div>
     <div class="row">
       <button class="btn del" id="delNoteBtn" onclick="delNote()">Hapus</button>
+      <button class="btn pin-btn" id="pinBtn" onclick="pickPin=!pickPin;pinBtn.classList.toggle('on',pickPin)" title="Sematkan di atas">📌</button>
       <button class="btn save" onclick="saveNote()">Selesai</button>
     </div>
     <div class="hint">Tersimpan otomatis saat ditutup</div>
@@ -303,6 +322,8 @@
     <div class="paper"><input id="rTitle" class="t" placeholder="⏰ Ingatkan aku untuk..." onkeydown="if(event.key==='Enter')saveRem()"></div>
     <div class="chips" id="quick"></div>
     <div class="row"><input type="date" id="rDate"><input type="time" id="rTime"></div>
+    <span class="lbl">Ulangi</span>
+    <div class="chips" id="repPick"></div>
     <div class="row">
       <button class="btn del" id="delRemBtn" onclick="delRem()">Hapus</button>
       <button class="btn save" onclick="saveRem()">Simpan</button>
@@ -311,7 +332,7 @@
 </div>
 <div class="overlay" id="ovTheme" onclick="if(event.target===this)close_()">
   <div class="sheet">
-    <h3 class="sh-title">🎨 Tema</h3>
+    <h3 class="sh-title">🎨 Tema &amp; Data</h3>
     <span class="lbl">Mode</span>
     <div class="chips" id="modePick"></div>
     <p class="hint" id="modeNote" style="text-align:left;margin:-8px 0 10px 4px">Mode diatur oleh tema yang dipakai.</p>
@@ -322,9 +343,16 @@
       <label class="btn save" style="text-align:center">📤 Upload .svg<input type="file" id="themeFile" accept=".svg,image/svg+xml" hidden onchange="uploadTheme(this.files[0])"></label>
     </div>
     <p class="hint">Unduh panduan → berikan ke AI (ChatGPT/Claude/Gemini) → simpan jawabannya sebagai .svg → upload di sini.</p>
+    <span class="lbl" style="margin-top:16px">Data</span>
+    <div class="row">
+      <button class="btn ghost-btn" style="flex:1" onclick="backup()">💾 Backup</button>
+      <label class="btn ghost-btn" style="flex:1;text-align:center">📂 Pulihkan<input type="file" id="restoreFile" accept=".json,application/json" hidden onchange="restore(this.files[0])"></label>
+    </div>
+    <p class="hint" id="bkInfo"></p>
   </div>
 </div>
 <div class="toast" id="toast"></div>
+<input type="date" id="pajakInput" hidden onchange="savePajak(this.value)">
 
 <script>
 const CATS=["To Do","Project","Kerjaan","Ide"];
@@ -333,7 +361,8 @@ const HARI=["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
 const $=id=>document.getElementById(id);
 const load=k=>JSON.parse(localStorage.getItem(k)||"[]");
 let notes=load("catatan"), rems=load("pengingat");
-let filter="Semua", day=null, editId=null, pickCat="To Do", cur="notes";
+let filter="Semua", day=null, editId=null, pickCat="To Do", cur="notes", pickPin=false, pickRep="";
+const buzz=ms=>{ try{ navigator.vibrate?.(ms); }catch(e){} };
 const seen=new Set();
 const pad=n=>String(n).padStart(2,"0");
 const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -358,6 +387,8 @@ if(!localStorage.getItem("seeded")){
   save(); localStorage.setItem("seeded","1");
 }
 
+if(!localStorage.getItem("mulai")) localStorage.setItem("mulai",Date.now());
+
 function header(){
   const h=new Date().getHours();
   $("greet").textContent=h<11?"Pagi!":h<15?"Siang!":h<19?"Sore!":"Malam!";
@@ -371,12 +402,13 @@ function header(){
 }
 function renderDays(){
   const now=new Date(), start=new Date(now); start.setDate(now.getDate()-((now.getDay()+6)%7));
-  const used=new Set((cur==="notes"?notes:rems).map(n=>n.date));
+  const used=new Set(cur==="notes"?notes.map(n=>n.date):[]);
+  const has=k=>cur==="rem"?rems.some(r=>occursOn(r,k)):used.has(k);
   const sel=cur==="rem"?(day||key(now)):day;
   let html="";
   for(let i=0;i<7;i++){
     const d=new Date(start); d.setDate(start.getDate()+i); const k=key(d);
-    html+=`<button class="day ${sel===k?"active":""} ${used.has(k)?"has":""}" onclick="selectDay('${k}')">${HARI[d.getDay()]}<b>${d.getDate()}</b></button>`;
+    html+=`<button class="day ${sel===k?"active":""} ${has(k)?"has":""}" onclick="selectDay('${k}')">${HARI[d.getDay()]}<b>${d.getDate()}</b></button>`;
   }
   $("days").innerHTML=html;
 }
@@ -417,17 +449,64 @@ function renderVeh(){
   const cuci=lastOf("Cuci"), days=cuci?Math.round((parse(key(now))-parse(cuci.date))/864e5):null;
   $("vehStats").innerHTML=kmStat("Oli",OLI_KM,"Ganti oli")+kmStat("Service",SERVICE_KM,"Service")
     +`<div class="vstat"><small>⛽ Irit bensin</small><b>${eff}</b></div>`
-    +`<div class="vstat ${days>=14?"warn":""}"><small>🧽 Terakhir dicuci</small><b>${days===null?"Belum ada":days===0?"Hari ini ✨":days+" hari lalu"}</b></div>`;
+    +`<div class="vstat ${days>=14?"warn":""}"><small>🧽 Terakhir dicuci</small><b>${days===null?"Belum ada":days===0?"Hari ini ✨":days+" hari lalu"}</b></div>`
+    +pajakStat();
   $("vFilters").innerHTML=["Semua",...VT].map(c=>`<button class="chip ${vFilter===c?"on":""}" onclick="vFilter='${c}';render()">${c==="Semua"?c:VICON[c]+" "+c}</button>`).join("");
   const list=vehs.filter(v=>vFilter==="Semua"||v.type===vFilter).sort((a,b)=>b.date.localeCompare(a.date)||(b.km||0)-(a.km||0));
   $("vehList").innerHTML=list.length?list.map((v,i)=>{
     const isNew=!seen.has(v.id); seen.add(v.id);
     const detail=[v.km?fmtKm(v.km):"",v.liter?v.liter+" L":"",v.note?esc(v.note):""].filter(Boolean).join(" · ")||v.type;
-    return `<div class="item ${isNew?"enter":""}" id="v-${v.id}" style="animation-delay:${isNew?i*40:0}ms" onclick="openVeh('${v.id}')">
+    return `<div class="sw" data-id="${v.id}" data-r="" data-l="🗑️ Hapus"><div class="item ${isNew?"enter":""}" id="v-${v.id}" style="animation-delay:${isNew?i*40:0}ms" onclick="if(!this.dataset.swiped)openVeh('${v.id}')">
       <div class="ico i-${v.type}">${VICON[v.type]}</div>
       <div class="body"><h4>${v.type}</h4><p>${detail}</p></div>
-      <div class="side"><span class="money">${v.cost?rp(v.cost):""}</span><br>${parse(v.date).toLocaleDateString("id-ID",{day:"numeric",month:"short"})}</div></div>`}).join("")
+      <div class="side"><span class="money">${v.cost?rp(v.cost):""}</span><br>${parse(v.date).toLocaleDateString("id-ID",{day:"numeric",month:"short"})}</div></div></div>`}).join("")
     :`<div class="empty"><div>🏍️</div>Belum ada catatan kendaraan.<br>Ketuk <b>+</b> untuk mencatat bensin, oli, service, atau cuci.</div>`;
+  swipeable($("vehList"),{left:id=>delVeh(id)});
+}
+
+/* pajak STNK: tanggal jatuh tempo tahunan -> 2 pengingat tahunan otomatis */
+function nextPajak(){
+  const due=localStorage.getItem("pajakSTNK"); if(!due) return null;
+  const today=parse(key(new Date())), d=parse(due);
+  while(d<today) d.setFullYear(d.getFullYear()+1);
+  return {date:d, days:Math.round((d-today)/864e5)};
+}
+function pajakStat(){
+  const n=nextPajak();
+  return `<div class="vstat wide ${n&&n.days<=14?"warn":""}" onclick="pickPajak()"><small>📄 Pajak STNK</small><b>${!n?"Ketuk untuk isi tanggal jatuh tempo":n.days===0?"Hari ini! 💸":n.days+" hari lagi"}</b>${n?` <small style="display:inline">· ${n.date.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})}</small>`:""}</div>`;
+}
+function pickPajak(){
+  const inp=$("pajakInput"); inp.value=localStorage.getItem("pajakSTNK")||"";
+  if(inp.showPicker){ try{ inp.showPicker(); return; }catch(e){} }
+  const v=prompt("Tanggal jatuh tempo pajak (TTTT-BB-HH):",inp.value); if(v&&/^\d{4}-\d{2}-\d{2}$/.test(v)) savePajak(v);
+}
+function savePajak(v){
+  if(!v) return;
+  localStorage.setItem("pajakSTNK",v);
+  rems=rems.filter(r=>r.auto!=="pajak");
+  const h7=parse(v); h7.setDate(h7.getDate()-7);
+  rems.push({id:uid(),title:"📄 Pajak motor jatuh tempo 7 hari lagi",date:key(h7),time:"08:00",repeat:"tahunan",doneOn:[],firedOn:[],auto:"pajak"});
+  rems.push({id:uid(),title:"📄 Hari ini batas bayar pajak motor",date:v,time:"08:00",repeat:"tahunan",doneOn:[],firedOn:[],auto:"pajak"});
+  save(); render(); toast("📄 Pengingat pajak tahunan dipasang (H-7 & hari H, 08:00)");
+}
+
+/* oli & service: buat pengingat otomatis saat sisa ≤ 200 km */
+function vehAuto(){
+  const kmNow=Math.max(0,...vehs.map(v=>+v.km||0)); let msg="";
+  for(const [type,every,label] of [["Oli",OLI_KM,"ganti oli"],["Service",SERVICE_KM,"service"]]){
+    const l=lastOf(type), prefix="auto-"+type+"-";
+    const tag=l?prefix+l.id:"";
+    // pengingat dari siklus lama yang belum selesai tidak relevan lagi
+    rems=rems.filter(r=>!(r.auto&&r.auto.startsWith(prefix)&&r.auto!==tag&&!r.done));
+    if(!l||!l.km||!kmNow) continue;
+    const left=every-(kmNow-l.km);
+    if(left<=200&&!rems.some(r=>r.auto===tag)){
+      const d=new Date(); d.setDate(d.getDate()+1);
+      rems.push({id:uid(),title:`${VICON[type]} Saatnya ${label} (${left>0?"± "+left+" km lagi":"sudah lewat "+(-left)+" km"})`,date:key(d),time:"08:00",done:false,fired:false,auto:tag});
+      msg=`${VICON[type]} ${label[0].toUpperCase()+label.slice(1)} ${left>0?"tinggal ± "+left+" km":"sudah lewat"} — pengingat dibuat besok 08:00`;
+    }
+  }
+  save(); return msg;
 }
 function renderVehPick(){
   $("vehPick").innerHTML=VT.map(c=>`<button class="chip ${vPick===c?"on":""}" onclick="vPick='${c}';renderVehPick()">${VICON[c]} ${c}</button>`).join("");
@@ -443,11 +522,11 @@ function saveVeh(){
   if(!vDate.value) return toast("Isi tanggalnya dulu ya");
   const data={type:vPick,date:vDate.value,cost:+vCost.value||0,km:+vKm.value||0,liter:vPick==="Bensin"?(+vLiter.value||0):0,note:vNote.value.trim()};
   if(editId) Object.assign(vehs.find(x=>x.id===editId),data); else vehs.push({id:uid(),...data});
-  save(); close_(); render(); toast(`${VICON[vPick]} ${vPick} tercatat`);
+  save(); const msg=vehAuto(); close_(); render(); toast(msg||`${VICON[vPick]} ${vPick} tercatat`);
 }
-function delVeh(){
-  const v=vehs.find(x=>x.id===editId), idx=vehs.indexOf(v); close_();
-  const el=$("v-"+v.id); if(el) el.classList.add("leave");
+function delVeh(id=editId){
+  const v=vehs.find(x=>x.id===id), idx=vehs.indexOf(v); close_(); buzz(25);
+  const el=$("v-"+v.id); if(el) (el.closest(".sw")||el).classList.add("leave");
   setTimeout(()=>{ if(vehs.includes(v)){ vehs.splice(vehs.indexOf(v),1); save(); render(); } },300);
   toast("Catatan kendaraan dihapus",[["Urungkan",()=>{ if(!vehs.includes(v)) vehs.splice(idx,0,v); seen.delete(v.id); save(); render(); }]]);
 }
@@ -457,26 +536,79 @@ function renderNotes(){
   $("filters").innerHTML=["Semua",...CATS].map(c=>`<button class="chip ${filter===c?"on":""}" onclick="filter='${c}';render()">${c==="Semua"?c:ICON[c]+" "+c}</button>`).join("");
   const q=$("q").value.toLowerCase();
   const list=notes.filter(n=>(filter==="Semua"||n.cat===filter)&&(!day||n.date===day)&&(n.title+n.body).toLowerCase().includes(q))
-    .sort((a,b)=>(a.done?1:0)-(b.done?1:0)||b.updated-a.updated);
+    .sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||(a.done?1:0)-(b.done?1:0)||b.updated-a.updated);
   $("listTitle").textContent=day?parse(day).toLocaleDateString("id-ID",{day:"numeric",month:"long"}):"Catatanku";
   $("allBtn").style.visibility=day?"visible":"hidden";
   $("notes").innerHTML=list.length?list.map((n,i)=>{
     const isNew=!seen.has(n.id); seen.add(n.id);
-    return `<div class="item ${isNew?"enter":""} ${n.done?"done":""}" id="n-${n.id}" style="animation-delay:${isNew?i*40:0}ms" onclick="openNote('${n.id}')">
+    const r=n.cat==="To Do"?(n.done?"↩️ Belum selesai":"✓ Selesai"):(n.pinned?"📌 Lepas sematan":"📌 Sematkan");
+    return `<div class="sw" data-id="${n.id}" data-r="${r}" data-l="🗑️ Hapus"><div class="item ${isNew?"enter":""} ${n.done?"done":""} ${n.pinned?"pinned":""}" id="n-${n.id}" style="animation-delay:${isNew?i*40:0}ms" onclick="if(!this.dataset.swiped)openNote('${n.id}')">
       ${n.cat==="To Do"?`<button class="check" onclick="event.stopPropagation();toggleNote('${n.id}')">${n.done?"✓":""}</button>`:`<div class="ico i-${cls(n.cat)}">${ICON[n.cat]}</div>`}
       <div class="body"><h4>${esc(n.title||"Tanpa judul")}</h4><p>${esc(n.body.split("\n")[0]||n.cat)}</p></div>
-      <div class="side">${new Date(n.updated).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}<br>${new Date(n.updated).toLocaleDateString("id-ID",{day:"numeric",month:"short"})}</div>
-    </div>`}).join(""):`<div class="empty"><div>🏜️</div>Gurun masih sepi...<br>Ketuk <b>+</b> untuk menulis catatan pertama.</div>`;
+      <div class="side">${n.pinned?'<span class="pin">📌</span><br>':""}${new Date(n.updated).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})}<br>${new Date(n.updated).toLocaleDateString("id-ID",{day:"numeric",month:"short"})}</div>
+    </div></div>`}).join("")+(localStorage.getItem("swipeOk")?"":`<p class="swipe-hint">💡 Geser kartu → untuk selesai/sematkan, ← untuk hapus</p>`)
+    :`<div class="empty"><div>🏜️</div>Gurun masih sepi...<br>Ketuk <b>+</b> untuk menulis catatan pertama.</div>`;
+  swipeable($("notes"),{
+    right:id=>{ const n=notes.find(x=>x.id===id); n.cat==="To Do"?toggleNote(id):togglePin(id); },
+    left:id=>delNote(id)});
 }
-function toggleNote(id){ const n=notes.find(x=>x.id===id); n.done=!n.done; save(); render(); }
+function toggleNote(id){ const n=notes.find(x=>x.id===id); n.done=!n.done; buzz(15); save(); render(); }
+function togglePin(id){ const n=notes.find(x=>x.id===id); n.pinned=!n.pinned; buzz(15); save(); render(); toast(n.pinned?"📌 Disematkan di atas":"Sematan dilepas"); }
+
+/* geser kartu: kanan = aksi utama, kiri = hapus */
+function swipeable(box,act){
+  box.querySelectorAll(".sw").forEach(w=>{
+    const it=w.firstElementChild; let x0=null,y0=0,dx=0,drag=false;
+    it.addEventListener("pointerdown",e=>{ if(e.button>0||e.target.closest("button")) return; x0=e.clientX; y0=e.clientY; dx=0; drag=false; });
+    it.addEventListener("pointermove",e=>{
+      if(x0===null) return;
+      dx=e.clientX-x0; const dy=e.clientY-y0;
+      if(!drag){
+        if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){ drag=true; w.classList.add("dragging"); it.setPointerCapture(e.pointerId); }
+        else if(Math.abs(dy)>10){ x0=null; return; } else return;
+      }
+      if(!act.right&&dx>0) dx=0;
+      it.style.transform=`translateX(${dx}px)`;
+      w.classList.toggle("go-r",dx>0); w.classList.toggle("go-l",dx<0);
+    });
+    const end=()=>{
+      if(x0===null) return; x0=null; w.classList.remove("dragging");
+      if(!drag) return;
+      it.dataset.swiped="1"; setTimeout(()=>delete it.dataset.swiped,60);
+      const id=w.dataset.id;
+      if(dx>90&&act.right){ it.style.transform=""; localStorage.setItem("swipeOk",1); act.right(id); }
+      else if(dx<-90){ it.style.transform="translateX(-110%)"; localStorage.setItem("swipeOk",1); act.left(id); }
+      else it.style.transform="";
+      setTimeout(()=>w.classList.remove("go-r","go-l"),200);
+    };
+    it.addEventListener("pointerup",end); it.addEventListener("pointercancel",end);
+  });
+}
+
+/* pengingat berulang: harian / mingguan / bulanan / tahunan */
+const REP={"":"Sekali",harian:"Harian",mingguan:"Mingguan",bulanan:"Bulanan",tahunan:"Tahunan"};
+function sameDayOfMonth(a,b){ const last=new Date(b.getFullYear(),b.getMonth()+1,0).getDate(); return b.getDate()===Math.min(a.getDate(),last); }
+function occursOn(r,k){
+  if(!r.repeat) return r.date===k;
+  if(k<r.date) return false;
+  const a=parse(r.date), b=parse(k);
+  return r.repeat==="harian"||(r.repeat==="mingguan"&&a.getDay()===b.getDay())
+    ||(r.repeat==="bulanan"&&sameDayOfMonth(a,b))||(r.repeat==="tahunan"&&a.getMonth()===b.getMonth()&&sameDayOfMonth(a,b));
+}
+const isDone=(r,k)=>r.repeat?(r.doneOn||[]).includes(k):!!r.done;
+const isFired=(r,k)=>r.repeat?(r.firedOn||[]).includes(k):!!r.fired;
+function mark(r,k,field,val){
+  if(!r.repeat){ r[field]=val; return; }
+  const f=field+"On", a=(r[f]||[]).filter(x=>x!==k); if(val) a.push(k); r[f]=a.slice(-60);
+}
 
 function renderRems(){
   const sel=day||key(new Date()), isToday=sel===key(new Date());
   $("remTitle").textContent=parse(sel).toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long"});
   $("notifBar").style.display=("Notification" in window&&Notification.permission==="default")?"flex":"none";
-  const list=rems.filter(r=>r.date===sel).sort((a,b)=>a.time.localeCompare(b.time));
+  const list=rems.filter(r=>occursOn(r,sel)).sort((a,b)=>a.time.localeCompare(b.time));
   const nowT=hm(new Date()), nowH=+nowT.slice(0,2);
-  const next=isToday?list.find(r=>!r.done&&r.time>=nowT):null;
+  const next=isToday?list.find(r=>!isDone(r,sel)&&r.time>=nowT):null;
   let html="", prevH=0, nowShown=!isToday;
   const nowRow=()=>`<div class="now"><span>${nowT}</span><i></i><b></b></div>`;
   const gap=(a,b)=>{ if(b-a<1) return; html+=`<div class="tl-row"><div class="tl-time"><small>${pad(a)}–${pad(b)}</small></div><div class="tl-axis"><div class="dot sm"></div></div><div class="gap">💤 ${b-a} jam kosong</div></div>`; };
@@ -484,41 +616,42 @@ function renderRems(){
     const h=+r.time.slice(0,2);
     if(!nowShown&&r.time>nowT){ gap(prevH,nowH); html+=nowRow(); prevH=nowH+1; nowShown=true; }
     gap(prevH,h); prevH=Math.max(prevH,h+1);
-    const st=r.done?"done":(r===next?"next":"");
+    const dn=isDone(r,sel), st=dn?"done":(r===next?"next":"");
     let left="";
     if(r===next){ const[hh,mm]=r.time.split(":"); const m=Math.max(0,Math.round((new Date().setHours(hh,mm,0,0)-Date.now())/60000)); left=` · ⏳ ${m>=60?Math.floor(m/60)+"j ":""}${m%60}m lagi`; }
-    html+=`<div class="tl-row"><div class="tl-time">${r.time}</div><div class="tl-axis"><div class="dot ${r.done?"ok":st}"></div></div>
-      <div class="item rem ${st}" onclick="openRem('${r.id}')"><div class="body"><h4>${esc(r.title)}</h4><p>🕒 ${r.time}${left}</p></div>
-      <button class="switch ${r.done?"":"on"}" onclick="event.stopPropagation();toggleRem('${r.id}')"></button></div></div>`;
+    html+=`<div class="tl-row"><div class="tl-time">${r.time}</div><div class="tl-axis"><div class="dot ${dn?"ok":st}"></div></div>
+      <div class="item rem ${st}" onclick="openRem('${r.id}')"><div class="body"><h4>${esc(r.title)}</h4><p>🕒 ${r.time}${r.repeat?" · 🔁 "+REP[r.repeat]:""}${left}</p></div>
+      <button class="switch ${dn?"":"on"}" onclick="event.stopPropagation();toggleRem('${r.id}','${sel}')"></button></div></div>`;
   }
   if(!nowShown){ gap(prevH,nowH); html+=nowRow(); prevH=nowH+1; }
   gap(prevH,24);
   if(!list.length) html+=`<div class="empty" style="margin-top:10px"><div>🐪</div>Belum ada pengingat.<br>Ketuk <b>+</b> untuk menambah.</div>`;
   $("tl").innerHTML=html;
 }
-function toggleRem(id){ const r=rems.find(x=>x.id===id); r.done=!r.done; if(!r.done) r.fired=false; save(); render(); }
+function toggleRem(id,k){ const r=rems.find(x=>x.id===id), d=isDone(r,k); mark(r,k,"done",!d); if(d) mark(r,k,"fired",false); buzz(15); save(); render(); }
 
 /* ---- catatan ---- */
 function renderCatPick(){ $("catPick").innerHTML=CATS.map(c=>`<button class="chip ${pickCat===c?"on":""}" onclick="pickCat='${c}';renderCatPick()">${ICON[c]} ${c}</button>`).join(""); }
 function openNote(id){
   editId=id||null; const n=notes.find(x=>x.id===id);
   fTitle.value=n?n.title:""; fBody.value=n?n.body:""; pickCat=n?n.cat:(filter!=="Semua"?filter:"To Do");
+  pickPin=!!n?.pinned; pinBtn.classList.toggle("on",pickPin);
   delNoteBtn.style.visibility=n?"visible":"hidden"; renderCatPick(); ovNote.classList.add("show"); setTimeout(()=>(n?fBody:fTitle).focus(),200);
 }
 function saveNote(){
   const title=fTitle.value.trim(), body=fBody.value.trim();
   if(title||body){
-    if(editId){ const n=notes.find(x=>x.id===editId); if(n.title!==title||n.body!==body||n.cat!==pickCat) Object.assign(n,{title,body,cat:pickCat,updated:Date.now()}); }
-    else notes.push({id:uid(),title,body,cat:pickCat,date:day||key(new Date()),updated:Date.now(),done:false});
+    if(editId){ const n=notes.find(x=>x.id===editId); if(n.title!==title||n.body!==body||n.cat!==pickCat) Object.assign(n,{title,body,cat:pickCat,updated:Date.now()}); n.pinned=pickPin; }
+    else notes.push({id:uid(),title,body,cat:pickCat,date:day||key(new Date()),updated:Date.now(),done:false,pinned:pickPin});
     save();
   }
   close_(); render();
 }
-function delNote(){
-  const id=editId, idx=notes.findIndex(x=>x.id===id), n=notes[idx];
-  close_();
-  const el=$("n-"+id); if(el) el.classList.add("leave");
-  setTimeout(()=>{ notes.splice(notes.indexOf(n),1); save(); render(); },300);
+function delNote(id=editId){
+  const idx=notes.findIndex(x=>x.id===id), n=notes[idx];
+  close_(); buzz(25);
+  const el=$("n-"+id); if(el) (el.closest(".sw")||el).classList.add("leave");
+  setTimeout(()=>{ if(notes.includes(n)){ notes.splice(notes.indexOf(n),1); save(); render(); } },300);
   toast("Catatan dihapus",[["Urungkan",()=>{ if(!notes.includes(n)) notes.splice(idx,0,n); seen.delete(n.id); save(); render(); }]]);
 }
 
@@ -534,15 +667,21 @@ function quickTimes(){
 function openRem(id){
   editId=id||null; const r=rems.find(x=>x.id===id), d=new Date(Date.now()+30*60000);
   rTitle.value=r?r.title:""; rDate.value=r?r.date:(day||key(new Date())); rTime.value=r?r.time:hm(d);
+  pickRep=r?.repeat||""; renderRepPick();
   delRemBtn.style.visibility=r?"visible":"hidden"; quickTimes(); ovRem.classList.add("show"); setTimeout(()=>rTitle.focus(),200);
 }
+function renderRepPick(){ $("repPick").innerHTML=Object.entries(REP).map(([k,l])=>`<button class="chip ${pickRep===k?"on":""}" onclick="pickRep='${k}';renderRepPick()">${k?"🔁 ":""}${l}</button>`).join(""); }
 function saveRem(){
   const title=rTitle.value.trim()||"Pengingat";
   if(!rDate.value||!rTime.value) return toast("Isi tanggal dan jam dulu ya");
-  if(editId) Object.assign(rems.find(x=>x.id===editId),{title,date:rDate.value,time:rTime.value,fired:false,done:false});
-  else rems.push({id:uid(),title,date:rDate.value,time:rTime.value,done:false,fired:false});
-  save(); close_(); day=rDate.value===key(new Date())?null:rDate.value; render();
-  toast(`⏰ Diingatkan ${rTime.value}`);
+  const data={title,date:rDate.value,time:rTime.value,repeat:pickRep,done:false,fired:false};
+  let r;
+  if(editId){ r=rems.find(x=>x.id===editId); Object.assign(r,data); } else { r={id:uid(),doneOn:[],firedOn:[],...data}; rems.push(r); }
+  // pengingat berulang yang jamnya sudah lewat hari ini tidak langsung berbunyi
+  const now=new Date(), k=key(now);
+  if(pickRep&&occursOn(r,k)&&r.time<=hm(now)) mark(r,k,"fired",true);
+  save(); close_(); day=rDate.value===k?null:rDate.value; render();
+  toast(`⏰ Diingatkan ${rTime.value}${pickRep?" · "+REP[pickRep]:""}`);
 }
 function delRem(){
   const r=rems.find(x=>x.id===editId), idx=rems.indexOf(r);
@@ -565,12 +704,16 @@ function askNotif(){ if("Notification" in window) Notification.requestPermission
 function beep(){ try{const a=new AudioContext();[0,.25].forEach(s=>{const o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.setValueAtTime(.2,a.currentTime+s);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+s+.2);o.start(a.currentTime+s);o.stop(a.currentTime+s+.2);});}catch(e){} }
 function checkRems(){
   const now=new Date(), k=key(now), t=hm(now);
-  for(const r of rems){
-    if(!r.fired&&!r.done&&(r.date<k||(r.date===k&&r.time<=t))){
-      r.fired=true; save(); beep();
+  for(const r of [...rems]){
+    const due=r.repeat?(occursOn(r,k)&&r.time<=t&&!isFired(r,k)&&!isDone(r,k)):(!r.fired&&!r.done&&(r.date<k||(r.date===k&&r.time<=t)));
+    if(due){
+      mark(r,k,"fired",true); save(); beep(); buzz([200,100,200]);
       toast(`⏰ ${r.title}`,[
-        ["Tunda 10 mnt",()=>{ const d=new Date(Date.now()+10*60000); Object.assign(r,{date:key(d),time:hm(d),fired:false}); save(); render(); toast(`Ditunda ke ${hm(d)}`); }],
-        ["Selesai",()=>{ r.done=true; save(); render(); }]],true,30000);
+        ["Tunda 10 mnt",()=>{ const d=new Date(Date.now()+10*60000);
+          if(r.repeat) rems.push({id:uid(),title:r.title,date:key(d),time:hm(d),done:false,fired:false});
+          else Object.assign(r,{date:key(d),time:hm(d),fired:false});
+          save(); render(); toast(`Ditunda ke ${hm(d)}`); }],
+        ["Selesai",()=>{ mark(r,k,"done",true); save(); render(); }]],true,30000);
       if("Notification" in window&&Notification.permission==="granted"){
         const opt={body:`${r.title} (${r.time})`,icon:"icons/icon-192.png",tag:r.id};
         navigator.serviceWorker?.getRegistration().then(reg=>reg?reg.showNotification("⏰ Pengingat",opt):new Notification("⏰ Pengingat",opt));
@@ -616,13 +759,52 @@ function renderThemeSheet(){
   const p=localStorage.getItem("tema")||"auto", act=localStorage.getItem("temaAktif")||"";
   $("modePick").innerHTML=[["auto","🌗 Ikut sistem"],["light","☀️ Terang"],["dark","🌙 Gelap"]].map(([k,l])=>
     `<button class="chip ${p===k?"on":""}" onclick="localStorage.setItem('tema','${k}');applyTheme();renderThemeSheet()">${l}</button>`).join("");
-  $("modeNote").hidden=!act;
+  $("modeNote").hidden=!act; $("bkInfo").textContent=backupInfo();
   const th=loadThemes();
   $("themeGrid").innerHTML=`<button class="tcard ${act?"":"on"}" onclick="setTheme('')"><div class="thumb builtin">🏜️</div><span>Gurun (bawaan)</span></button>`
     +th.map(t=>`<button class="tcard ${act===t.id?"on":""}" onclick="setTheme('${t.id}')">
       <div class="thumb"><img alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(t.svg)}"></div>
       <span>${esc(t.nama)}</span><i class="tdel" onclick="event.stopPropagation();delTheme('${t.id}')">✕</i></button>`).join("");
 }
+/* ---- backup & pulihkan ---- */
+const BK=["catatan","pengingat","kendaraan","temaKustom","temaAktif","tema","namaKendaraan","pajakSTNK","swipeOk","seeded","mulai"];
+function backup(){
+  const out={app:"catatan-gurun",versi:1,dibuat:new Date().toISOString(),data:{}};
+  BK.forEach(k=>{ const v=localStorage.getItem(k); if(v!==null) out.data[k]=v; });
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:"application/json"}));
+  a.download=`catatan-backup-${key(new Date())}.json`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  localStorage.setItem("lastBackup",Date.now()); renderThemeSheet();
+  toast("💾 Backup diunduh. Simpan file-nya di tempat aman (Drive, WA ke diri sendiri).");
+}
+async function restore(file){
+  $("restoreFile").value=""; if(!file) return;
+  let b; try{ b=JSON.parse(await file.text()); }catch(e){ return toast("File backup tidak terbaca."); }
+  if(b?.app!=="catatan-gurun"||typeof b.data!=="object") return toast("Ini bukan file backup aplikasi ini.");
+  const tgl=new Date(b.dibuat).toLocaleString("id-ID",{day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"});
+  if(!confirm(`Pulihkan backup dari ${tgl}?\n\nSemua data sekarang akan diganti dengan isi backup.`)) return;
+  try{
+    BK.forEach(k=>localStorage.removeItem(k));
+    for(const [k,v] of Object.entries(b.data)) if(BK.includes(k)&&typeof v==="string") localStorage.setItem(k,v);
+    localStorage.setItem("lastBackup",Date.now());
+  }catch(e){ return toast("Gagal memulihkan: memori penuh."); }
+  location.reload();
+}
+function backupInfo(){
+  const lb=+localStorage.getItem("lastBackup")||0;
+  if(!lb) return "Belum pernah backup.";
+  const d=Math.floor((Date.now()-lb)/864e5);
+  return "Backup terakhir: "+(d===0?"hari ini":d+" hari lalu");
+}
+function nagBackup(){
+  const lb=+localStorage.getItem("lastBackup")||0, since=Math.max(lb,+localStorage.getItem("mulai")||Date.now());
+  const has=notes.length+rems.length+vehs.length>0, today=key(new Date());
+  if(!has||Date.now()-since<30*864e5||localStorage.getItem("nagBackup")===today) return;
+  localStorage.setItem("nagBackup",today);
+  setTimeout(()=>toast(lb?`💾 Sudah ${Math.floor((Date.now()-lb)/864e5)} hari belum backup`:"💾 Datamu belum pernah di-backup",[["Backup",backup],["Nanti",()=>{}]],false,12000),2500);
+}
+
 function setTheme(id){ id?localStorage.setItem("temaAktif",id):localStorage.removeItem("temaAktif"); applyTheme(); renderThemeSheet(); }
 function delTheme(id){
   const all=loadThemes(), idx=all.findIndex(t=>t.id===id), t=all[idx], wasActive=localStorage.getItem("temaAktif")===id;
@@ -675,7 +857,7 @@ async function uploadTheme(file){
 /* ---- PWA ---- */
 if("serviceWorker" in navigator && location.protocol!=="file:") navigator.serviceWorker.register("sw.js");
 
-applyTheme(); tick(); render(); checkRems();
+applyTheme(); tick(); render(); checkRems(); nagBackup();
 </script>
 </body>
 </html>

@@ -16,6 +16,7 @@
     --teal:#3e8c7c; --sage:#8dbb86; --sand:#f3e48c; --gold:#e8c94e;
     --card:#fdf4bd; --card-b:#ead57c; --ink:#3b2a1c; --muted:#8b7650;
     --brown:#4a3424; --olive:#8c7a2e; --orange:#f08a2c; --green:#5c9a4a;
+    --head:#fff; --paper:#fffbe2; --sheet:#fdf0a8;
     --ease:cubic-bezier(.2,.8,.2,1.2);
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -25,7 +26,7 @@
     background:linear-gradient(180deg,var(--teal) 0,var(--sage) 260px,var(--sand) 520px,var(--gold) 100%)}
   button{font-family:inherit;transition:transform .12s}
   button:active{transform:scale(.93)}
-  header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;color:#fff}
+  header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;color:var(--head)}
   header h1{font-family:"Arial Black","Segoe UI Black",Impact,sans-serif;font-size:28px;letter-spacing:.5px;text-shadow:0 2px 0 rgba(0,0,0,.15)}
   header p{font-size:13px;opacity:.85;margin-top:2px}
   .badge{background:var(--orange);color:#fff;font-size:11px;font-weight:700;padding:3px 9px;border-radius:12px 12px 12px 2px;display:inline-block;transform:rotate(-6deg);margin-bottom:4px}
@@ -40,7 +41,7 @@
   /* hero desert */
   .hero{border-radius:22px;overflow:hidden;position:relative;height:170px;border:3px solid #fff7d0;box-shadow:0 4px 0 rgba(74,52,36,.25)}
   .hero svg{position:absolute;inset:0;width:100%;height:100%}
-  .hero .bubble{position:absolute;left:14px;bottom:14px;right:90px;background:#fffbe6;border-radius:16px;padding:10px 14px;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+  .hero .bubble{position:absolute;left:14px;bottom:14px;right:90px;background:var(--paper);color:var(--ink);border-radius:16px;padding:10px 14px;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
   .hero .bubble b{display:block;font-size:15px}
   .float{animation:float 4s ease-in-out infinite}
   @keyframes float{50%{transform:translateY(-6px)}}
@@ -53,7 +54,7 @@
   .chips{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px}
   .chips{scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
   .chip{border:none;background:rgba(253,244,189,.7);padding:6px 12px;border-radius:8px;font-size:12px;cursor:pointer;color:var(--muted);white-space:nowrap;font-weight:600}
-  .chip.on{background:#fffbe6;color:var(--ink);box-shadow:0 2px 0 var(--card-b)}
+  .chip.on{background:var(--paper);color:var(--ink);box-shadow:0 2px 0 var(--card-b)}
   /* list cards */
   .list{display:flex;flex-direction:column;gap:9px}
   .item{background:var(--card);border:2px solid var(--card-b);border-radius:14px;padding:11px 12px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:transform .2s,opacity .25s,max-height .3s,padding .3s,margin .3s;max-height:200px;overflow:hidden}
@@ -67,7 +68,7 @@
   .body h4{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .body p{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
   .side{font-size:11px;color:var(--muted);text-align:right;flex-shrink:0}
-  .check{width:26px;height:26px;border-radius:50%;border:2px solid var(--olive);background:#fffbe6;cursor:pointer;display:grid;place-items:center;color:#fff;font-size:14px;flex-shrink:0}
+  .check{width:26px;height:26px;border-radius:50%;border:2px solid var(--olive);background:var(--paper);cursor:pointer;display:grid;place-items:center;color:#fff;font-size:14px;flex-shrink:0}
   .item.done .check{background:var(--orange);border-color:var(--orange);animation:pop .35s var(--ease)}
   @keyframes pop{40%{transform:scale(1.35)}}
   .item.done h4{text-decoration:line-through;opacity:.5}
@@ -96,7 +97,7 @@
   .now i{width:10px;height:10px;border-radius:50%;background:var(--green);justify-self:center;animation:pulse 1.6s infinite}
   @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(92,154,74,.6)}100%{box-shadow:0 0 0 10px rgba(92,154,74,0)}}
   .now b{border-top:2px dashed var(--green)}
-  .clock{text-align:center;color:#fff;margin:-4px 0 14px}
+  .clock{text-align:center;color:var(--head);margin:-4px 0 14px}
   .clock b{font-family:"Arial Black",Impact,sans-serif;font-size:44px;letter-spacing:2px;text-shadow:0 3px 0 rgba(0,0,0,.15)}
   .notif-bar{background:var(--card);border-radius:14px;padding:10px 12px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
   .notif-bar button{border:none;background:var(--orange);color:#fff;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer}
@@ -116,14 +117,14 @@
   /* sheet */
   .overlay{position:fixed;inset:0;background:rgba(40,30,20,.4);display:flex;align-items:flex-end;justify-content:center;z-index:10;opacity:0;pointer-events:none;transition:opacity .25s}
   .overlay.show{opacity:1;pointer-events:auto}
-  .sheet{width:100%;max-width:420px;background:#fdf0a8;border-radius:24px 24px 0 0;padding:18px 18px 22px;transform:translateY(100%);transition:transform .35s var(--ease);border-top:4px solid #fff7d0}
+  .sheet{width:100%;max-width:420px;background:var(--sheet);border-radius:24px 24px 0 0;padding:18px 18px 22px;transform:translateY(100%);transition:transform .35s var(--ease);border-top:4px solid var(--card-b)}
   .overlay.show .sheet{transform:none}
-  .paper{background:#fffbe2;border-radius:14px;padding:4px;box-shadow:0 3px 0 var(--card-b);margin-bottom:12px}
+  .paper{background:var(--paper);border-radius:14px;padding:4px;box-shadow:0 3px 0 var(--card-b);margin-bottom:12px}
   .sheet input,.sheet textarea{width:100%;border:none;background:transparent;padding:12px;font:inherit;font-size:15px;outline:none;color:var(--ink)}
   .sheet .t{font-weight:800;font-size:17px;border-bottom:2px dashed var(--card-b)}
   .sheet textarea{min-height:150px;resize:vertical}
   .row{display:flex;gap:8px;align-items:center}
-  .row input{background:#fffbe2;border-radius:12px;margin-bottom:10px}
+  .row input{background:var(--paper);color:var(--ink);border-radius:12px;margin-bottom:10px}
   .btn{border:none;border-radius:999px;padding:12px 18px;font-size:14px;font-weight:800;cursor:pointer}
   .btn.save{background:var(--card);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);flex:1;color:var(--ink)}
   .btn.del{background:transparent;color:#c0452f}
@@ -144,6 +145,7 @@
   [data-theme=dark]{
     --card:#3b3226; --card-b:#5c4b31; --ink:#f3e6c4; --muted:#b9a67f;
     --brown:#1e1610; --olive:#5e5222; --gold:#d9b744; --orange:#f39a3d;
+    --paper:#3b3226; --sheet:#2c251c;
   }
   [data-theme=dark] body{background:#111a24}
   [data-theme=dark] .app{background:linear-gradient(180deg,#14203a 0,#22314a 260px,#4a3b28 560px,#3a2c1c 100%)}
@@ -152,7 +154,6 @@
   [data-theme=dark] .dune1{fill:#8a6c38} [data-theme=dark] .dune2{fill:#6e5329}
   [data-theme=dark] .pyr1{fill:#9c7a42} [data-theme=dark] .pyr2{fill:#76592c}
   [data-theme=dark] .stars{opacity:1}
-  [data-theme=dark] .hero .bubble{background:#2c251c;color:var(--ink)}
   [data-theme=dark] .primary{background:var(--card);border-color:var(--gold);box-shadow:0 4px 0 var(--gold);color:var(--ink)}
   [data-theme=dark] .day{background:rgba(59,50,38,.6)}
   [data-theme=dark] .chip{background:rgba(59,50,38,.8)}
@@ -161,8 +162,7 @@
   [data-theme=dark] .rem.next{background:#4a3a24}
   [data-theme=dark] .gap,[data-theme=dark] .empty{background:rgba(59,50,38,.5)}
   [data-theme=dark] .switch{background:#5c4b31}
-  [data-theme=dark] .sheet{background:#2c251c;border-top-color:#5c4b31}
-  [data-theme=dark] .paper,[data-theme=dark] .row input{background:#3b3226;color:var(--ink);color-scheme:dark}
+  [data-theme=dark] input{color-scheme:dark}
   [data-theme=dark] .btn.save{background:var(--card);border-color:var(--gold);box-shadow:0 3px 0 var(--gold);color:var(--ink)}
   [data-theme=dark] .fab{background:var(--card);color:var(--ink);border-color:var(--gold)}
   [data-theme=dark] nav{border-top-color:#3a2a1c}
@@ -186,16 +186,35 @@
   .i-Bensin{background:#e8705a} .i-Oli{background:#c99a2e} .i-Service{background:#6d9be0} .i-Cuci{background:#6cc7a5}
   .money{font-weight:800;font-size:13px;color:var(--ink)}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .two input{background:#fffbe2;border-radius:12px;margin-bottom:10px}
-  [data-theme=dark] .two input{background:#3b3226;color:var(--ink)}
+  .two input{background:var(--paper);color:var(--ink);border-radius:12px;margin-bottom:10px}
   .lbl{font-size:11px;color:var(--muted);margin:0 0 4px 4px;display:block}
+
+  /* ===== TEMA KUSTOM ===== */
+  .wall{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:var(--wall) center top/cover no-repeat;z-index:0;display:none}
+  [data-custom="1"] .wall{display:block}
+  [data-custom="1"] .app{background:transparent!important}
+  [data-custom="1"] .app>*{position:relative;z-index:1}
+  [data-custom="1"] .hero{background:transparent;border-color:transparent;box-shadow:none}
+  [data-custom="1"] .hero svg{display:none}
+  .sh-title{margin-bottom:12px;font-size:18px}
+  .tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-height:300px;overflow-y:auto;padding:2px}
+  .tcard{border:2px solid transparent;background:var(--paper);border-radius:14px;padding:6px;cursor:pointer;position:relative;color:var(--ink);font-size:11px;font-weight:600;display:flex;flex-direction:column;gap:5px;align-items:center}
+  .tcard.on{border-color:var(--orange);box-shadow:0 3px 0 var(--orange)}
+  .tcard span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .thumb{width:100%;aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:var(--card-b)}
+  .thumb img{width:100%;height:100%;object-fit:cover;object-position:top}
+  .thumb.builtin{display:grid;place-items:center;font-size:34px;background:linear-gradient(#3e8c7c,#8dbb86 45%,#f3e48c)}
+  .tdel{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;background:var(--brown);color:#fff;font-style:normal;font-size:11px;display:grid;place-items:center}
+  .ghost-btn{background:transparent;border:2px solid var(--card-b);color:var(--ink);text-decoration:none;font-size:13px;white-space:nowrap}
+  label.btn{display:block}
 </style>
 </head>
 <body>
+<div class="wall"></div>
 <div class="app">
   <header>
     <div><span class="badge" id="badge">gurun</span><h1 id="greet">Halo</h1><p id="today"></p></div>
-    <div class="hdr-r"><div class="stat" id="stat"></div><button class="theme-btn" id="themeBtn" onclick="cycleTheme()" title="Tema"></button></div>
+    <div class="hdr-r"><div class="stat" id="stat"></div><button class="theme-btn" id="themeBtn" onclick="openTheme()" title="Tema"></button></div>
   </header>
   <div class="days" id="days"></div>
 
@@ -288,6 +307,21 @@
       <button class="btn del" id="delRemBtn" onclick="delRem()">Hapus</button>
       <button class="btn save" onclick="saveRem()">Simpan</button>
     </div>
+  </div>
+</div>
+<div class="overlay" id="ovTheme" onclick="if(event.target===this)close_()">
+  <div class="sheet">
+    <h3 class="sh-title">🎨 Tema</h3>
+    <span class="lbl">Mode</span>
+    <div class="chips" id="modePick"></div>
+    <p class="hint" id="modeNote" style="text-align:left;margin:-8px 0 10px 4px">Mode diatur oleh tema yang dipakai.</p>
+    <span class="lbl">Wallpaper</span>
+    <div class="tgrid" id="themeGrid"></div>
+    <div class="row" style="margin-top:12px">
+      <a class="btn ghost-btn" href="panduan-tema.md" download="panduan-tema-catatan.md">📄 Unduh panduan .md</a>
+      <label class="btn save" style="text-align:center">📤 Upload .svg<input type="file" id="themeFile" accept=".svg,image/svg+xml" hidden onchange="uploadTheme(this.files[0])"></label>
+    </div>
+    <p class="hint">Unduh panduan → berikan ke AI (ChatGPT/Claude/Gemini) → simpan jawabannya sebagai .svg → upload di sini.</p>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -515,7 +549,7 @@ function delRem(){
   rems.splice(idx,1); save(); close_(); render();
   toast("Pengingat dihapus",[["Urungkan",()=>{ rems.splice(idx,0,r); save(); render(); }]]);
 }
-function close_(){ ovNote.classList.remove("show"); ovRem.classList.remove("show"); ovVeh.classList.remove("show"); document.activeElement.blur(); }
+function close_(){ ovTheme.classList.remove("show"); ovNote.classList.remove("show"); ovRem.classList.remove("show"); ovVeh.classList.remove("show"); document.activeElement.blur(); }
 
 /* ---- toast ---- */
 let toastT;
@@ -550,21 +584,93 @@ let lastMin=hm(new Date());
 setInterval(()=>{ tick(); const m=hm(new Date()); if(m!==lastMin){ lastMin=m; checkRems(); if(cur==="rem") render(); } },1000);
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ ovNote.classList.contains("show")?saveNote():close_(); } });
 
-/* ---- tema: auto (ikut sistem) / terang / gelap ---- */
+/* ---- tema: mode (auto/terang/gelap) + wallpaper SVG kustom ---- */
 const mq=matchMedia("(prefers-color-scheme: dark)");
+const root=document.documentElement;
+// kunci warna di file tema -> variabel CSS aplikasi
+const WARNA={kartu:"--card",garis:"--card-b",teks:"--ink",teks2:"--muted",judul:"--head",nav:"--brown",tombol:"--olive",aktif:"--gold",aksen:"--orange"};
+const loadThemes=()=>JSON.parse(localStorage.getItem("temaKustom")||"[]");
+let wallURL=null;
+function activeCustom(){ const id=localStorage.getItem("temaAktif"); return id?loadThemes().find(t=>t.id===id):null; }
 function applyTheme(){
-  const p=localStorage.getItem("tema")||"auto";
-  const dark=p==="dark"||(p==="auto"&&mq.matches);
-  document.documentElement.dataset.theme=dark?"dark":"light";
-  $("themeBtn").textContent={auto:"🌗",light:"☀️",dark:"🌙"}[p];
-  document.querySelector('meta[name=theme-color]').content=dark?"#14203a":"#3e8c7c";
-}
-function cycleTheme(){
-  const order=["auto","light","dark"], p=localStorage.getItem("tema")||"auto";
-  const n=order[(order.indexOf(p)+1)%3]; localStorage.setItem("tema",n); applyTheme();
-  toast({auto:"Tema: ikut sistem",light:"Tema: terang",dark:"Tema: gelap"}[n]);
+  const p=localStorage.getItem("tema")||"auto", t=activeCustom();
+  const dark=t?t.mode==="dark":(p==="dark"||(p==="auto"&&mq.matches));
+  root.dataset.theme=dark?"dark":"light";
+  root.dataset.custom=t?"1":"";
+  [...Object.values(WARNA),"--paper","--sheet","--wall"].forEach(v=>root.style.removeProperty(v));
+  if(wallURL){ URL.revokeObjectURL(wallURL); wallURL=null; }
+  if(t){
+    for(const [k,v] of Object.entries(t.warna)) if(WARNA[k]) root.style.setProperty(WARNA[k],v);
+    if(t.warna.kartu){ root.style.setProperty("--paper",t.warna.kartu); root.style.setProperty("--sheet",t.warna.kartu); }
+    wallURL=URL.createObjectURL(new Blob([t.svg],{type:"image/svg+xml"}));
+    root.style.setProperty("--wall",`url("${wallURL}")`);
+  }
+  $("themeBtn").textContent=t?"🎨":{auto:"🌗",light:"☀️",dark:"🌙"}[p];
+  document.querySelector('meta[name=theme-color]').content=t?(t.warna.nav||"#333"):(dark?"#14203a":"#3e8c7c");
+  if($("ovTheme").classList.contains("show")) renderThemeSheet();
 }
 mq.addEventListener("change",applyTheme);
+
+function openTheme(){ renderThemeSheet(); $("ovTheme").classList.add("show"); }
+function renderThemeSheet(){
+  const p=localStorage.getItem("tema")||"auto", act=localStorage.getItem("temaAktif")||"";
+  $("modePick").innerHTML=[["auto","🌗 Ikut sistem"],["light","☀️ Terang"],["dark","🌙 Gelap"]].map(([k,l])=>
+    `<button class="chip ${p===k?"on":""}" onclick="localStorage.setItem('tema','${k}');applyTheme();renderThemeSheet()">${l}</button>`).join("");
+  $("modeNote").hidden=!act;
+  const th=loadThemes();
+  $("themeGrid").innerHTML=`<button class="tcard ${act?"":"on"}" onclick="setTheme('')"><div class="thumb builtin">🏜️</div><span>Gurun (bawaan)</span></button>`
+    +th.map(t=>`<button class="tcard ${act===t.id?"on":""}" onclick="setTheme('${t.id}')">
+      <div class="thumb"><img alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(t.svg)}"></div>
+      <span>${esc(t.nama)}</span><i class="tdel" onclick="event.stopPropagation();delTheme('${t.id}')">✕</i></button>`).join("");
+}
+function setTheme(id){ id?localStorage.setItem("temaAktif",id):localStorage.removeItem("temaAktif"); applyTheme(); renderThemeSheet(); }
+function delTheme(id){
+  const all=loadThemes(), idx=all.findIndex(t=>t.id===id), t=all[idx], wasActive=localStorage.getItem("temaAktif")===id;
+  all.splice(idx,1); localStorage.setItem("temaKustom",JSON.stringify(all));
+  if(wasActive) localStorage.removeItem("temaAktif");
+  applyTheme(); renderThemeSheet();
+  toast(`Tema "${t.nama}" dihapus`,[["Urungkan",()=>{ const a=loadThemes(); a.splice(idx,0,t); localStorage.setItem("temaKustom",JSON.stringify(a)); if(wasActive) localStorage.setItem("temaAktif",t.id); applyTheme(); renderThemeSheet(); }]]);
+}
+
+// Bersihkan SVG dari AI lain: buang skrip, event handler, dan tautan ke luar.
+function cleanSVG(text){
+  const doc=new DOMParser().parseFromString(text,"image/svg+xml");
+  const svg=doc.documentElement;
+  if(svg.nodeName!=="svg"||doc.querySelector("parsererror")) throw "File ini bukan SVG yang valid.";
+  svg.querySelectorAll("script,foreignObject,iframe,embed,object,audio,video").forEach(e=>e.remove());
+  for(const el of [svg,...svg.querySelectorAll("*")]){
+    for(const a of [...el.attributes]){
+      const n=a.name.toLowerCase(), v=a.value.trim().toLowerCase();
+      if(n.startsWith("on")) el.removeAttribute(a.name);
+      else if((n==="href"||n==="xlink:href")&&!v.startsWith("#")&&!v.startsWith("data:image/")) el.removeAttribute(a.name);
+    }
+  }
+  svg.querySelectorAll("style").forEach(st=>{ st.textContent=st.textContent.replace(/@import[^;]+;?/gi,"").replace(/url\(\s*['"]?(?!#|data:)[^)]*\)/gi,"none"); });
+  if(!svg.getAttribute("viewBox")) svg.setAttribute("viewBox",`0 0 ${parseFloat(svg.getAttribute("width"))||420} ${parseFloat(svg.getAttribute("height"))||900}`);
+  svg.setAttribute("preserveAspectRatio","xMidYMid slice");
+  svg.removeAttribute("width"); svg.removeAttribute("height");
+  // baca palet dari <metadata>
+  let meta={};
+  const m=svg.querySelector("metadata#tema")||svg.querySelector("metadata");
+  if(m){ try{ meta=JSON.parse(m.textContent.trim()); }catch(e){ /* palet tidak terbaca: pakai bawaan */ } }
+  const warna={};
+  for(const k in WARNA){ const v=meta.warna?.[k]; if(typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v.trim())) warna[k]=v.trim(); }
+  return {svg:new XMLSerializer().serializeToString(svg), meta, warna};
+}
+async function uploadTheme(file){
+  $("themeFile").value="";
+  if(!file) return;
+  if(file.size>1024*1024) return toast("File terlalu besar (maks 1 MB).");
+  try{
+    const {svg,meta,warna}=cleanSVG(await file.text());
+    const t={id:uid(),nama:(meta.nama||file.name.replace(/\.svg$/i,"")).toString().slice(0,40),mode:meta.mode==="dark"?"dark":"light",warna,svg};
+    const all=loadThemes(); all.push(t);
+    try{ localStorage.setItem("temaKustom",JSON.stringify(all)); }
+    catch(e){ return toast("Memori penuh. Hapus tema lain dulu."); }
+    localStorage.setItem("temaAktif",t.id); applyTheme(); renderThemeSheet();
+    toast(Object.keys(warna).length?`🎨 Tema "${t.nama}" dipasang`:`🎨 Wallpaper dipasang (tanpa palet warna)`);
+  }catch(err){ toast(typeof err==="string"?err:"Gagal membaca file SVG."); }
+}
 
 /* ---- PWA ---- */
 if("serviceWorker" in navigator && location.protocol!=="file:") navigator.serviceWorker.register("sw.js");

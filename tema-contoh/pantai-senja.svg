@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 900" preserveAspectRatio="xMidYMid slice">
+  <metadata id="tema">{"nama":"Pantai Senja","mode":"light","warna":{"kartu":"#fff1e0","garis":"#f2c9a0","teks":"#3a2618","teks2":"#9a7458","judul":"#ffffff","nav":"#2e3c5a","tombol":"#4f6a8f","aktif":"#ffb36b","aksen":"#ff7a59"}}</metadata>
+  <style>
+    .awan{animation:geser 28s linear infinite}
+    .awan2{animation:geser 40s linear infinite reverse}
+    .ombak1{animation:ombak 6s ease-in-out infinite}
+    .ombak2{animation:ombak 8s ease-in-out infinite reverse}
+    .matahari{animation:denyut 5s ease-in-out infinite;transform-origin:300px 190px}
+    .burung{animation:terbang 18s linear infinite}
+    @keyframes geser{from{transform:translateX(-60px)}to{transform:translateX(60px)}}
+    @keyframes ombak{50%{transform:translate(-12px,5px)}}
+    @keyframes denyut{50%{transform:scale(1.05)}}
+    @keyframes terbang{from{transform:translateX(-120px)}to{transform:translateX(480px)}}
+  </style>
+  <defs>
+    <linearGradient id="langit" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2e3c5a"/>
+      <stop offset=".18" stop-color="#6b5a8e"/>
+      <stop offset=".3" stop-color="#f28c6b"/>
+      <stop offset=".36" stop-color="#ffc58a"/>
+      <stop offset="1" stop-color="#ffe9cf"/>
+    </linearGradient>
+    <linearGradient id="laut" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e98a7a"/>
+      <stop offset="1" stop-color="#5d7fb0"/>
+    </linearGradient>
+  </defs>
+  <rect width="420" height="900" fill="url(#langit)"/>
+  <g class="matahari"><circle cx="300" cy="190" r="46" fill="#ffd27a" opacity=".35"/><circle cx="300" cy="190" r="32" fill="#ffe0a0"/></g>
+  <g class="awan" fill="#ffffff" opacity=".55"><ellipse cx="90" cy="120" rx="46" ry="12"/><ellipse cx="120" cy="110" rx="28" ry="12"/></g>
+  <g class="awan2" fill="#ffffff" opacity=".4"><ellipse cx="260" cy="95" rx="38" ry="9"/><ellipse cx="285" cy="88" rx="22" ry="9"/></g>
+  <g class="burung" fill="none" stroke="#2e3c5a" stroke-width="2" stroke-linecap="round"><path d="M40 160 q6 -6 12 0 q6 -6 12 0"/><path d="M70 150 q5 -5 10 0 q5 -5 10 0"/></g>
+  <rect y="220" width="420" height="80" fill="url(#laut)"/>
+  <path d="M300 222 h18 l-6 70 h-6z" fill="#ffe0a0" opacity=".5"/>
+  <path class="ombak1" d="M-20 255 q30 -10 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 V300 H-20z" fill="#7d9cc8" opacity=".6"/>
+  <path class="ombak2" d="M-20 272 q30 -8 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 V310 H-20z" fill="#a9c0de" opacity=".7"/>
+  <path d="M0 292 Q120 276 230 292 T420 288 V900 H0z" fill="#f7d9b0"/>
+  <path d="M0 330 Q140 316 260 332 T420 326 V900 H0z" fill="#fbe6c8"/>
+  <g transform="translate(40 230)"><rect x="8" y="10" width="5" height="70" fill="#6b4a33" transform="rotate(-8 10 45)"/><path d="M10 10 q-22 -4 -32 10 q14 -10 32 -6 q-12 6 -22 22 q16 -16 28 -12 q16 -12 34 -2 q-12 -16 -34 -12 q14 -10 30 0 q-12 -14 -36 0z" fill="#3f6b4f"/></g>
+</svg>

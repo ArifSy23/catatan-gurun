@@ -248,6 +248,66 @@
   .mbar i{flex:1;height:8px;border-radius:4px;background:rgba(74,52,36,.12);overflow:hidden;font-style:normal}
   .mbar i b{display:block;height:100%;background:var(--orange);border-radius:4px}
   .mbar span{width:22px;text-align:right;color:var(--muted)}
+  /* ===== AKUN ===== */
+  .auth{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:linear-gradient(180deg,var(--teal) 0,var(--sage) 35%,var(--sand) 70%,var(--gold) 100%);animation:fadeIn .3s ease}
+  [data-theme=dark] .auth{background:linear-gradient(180deg,#14203a 0,#22314a 40%,#4a3b28 80%,#3a2c1c 100%)}
+  @keyframes fadeIn{from{opacity:0}}
+  .auth-card{width:100%;max-width:400px;background:var(--sheet);border:3px solid var(--card-b);border-radius:26px;padding:26px 22px 18px;box-shadow:0 8px 0 rgba(74,52,36,.25);text-align:center;animation:enter .4s var(--ease)}
+  .auth-logo{font-size:52px;animation:float 4s ease-in-out infinite}
+  .auth-card h1{font-family:"Arial Black","Segoe UI Black",Impact,sans-serif;font-size:26px;margin:4px 0 4px;color:var(--ink)}
+  .auth-card>p{font-size:13px;color:var(--muted);margin-bottom:16px}
+  .auth-tabs{display:flex;background:var(--paper);border-radius:12px;padding:4px;margin-bottom:14px}
+  .auth-tabs button{flex:1;border:none;background:transparent;padding:9px;border-radius:9px;font-weight:700;color:var(--muted);cursor:pointer}
+  .auth-tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 0 var(--card-b)}
+  .auth input{width:100%;border:2px solid var(--card-b);background:var(--paper);color:var(--ink);border-radius:14px;padding:13px 14px;font:inherit;font-size:15px;outline:none;margin-bottom:10px}
+  .auth input:focus{border-color:var(--orange)}
+  .auth .btn.save{width:100%;margin-top:4px}
+  .auth-err{color:#c0452f;font-size:13px;min-height:18px;margin:0 0 6px;text-align:left}
+  .auth-skip{border:none;background:none;color:var(--muted);font-size:13px;margin-top:14px;cursor:pointer;text-decoration:underline}
+  .acct{display:flex;align-items:center;gap:12px;background:var(--paper);border-radius:16px;padding:12px;margin-bottom:8px}
+  .av{width:44px;height:44px;border-radius:50%;background:var(--orange);color:#fff;display:grid;place-items:center;font-weight:800;font-size:19px;flex-shrink:0}
+  .acct b{display:block;font-size:15px;color:var(--ink)} .acct small{font-size:12px;color:var(--muted)}
+  .sync-line{font-size:12px;color:var(--muted);margin:0 4px 10px}
+  .acct-btns{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .acct-btns .btn{flex:1;font-size:13px;padding:10px;white-space:nowrap}
+  .pw-form{display:none;margin-bottom:14px}
+  .pw-form.show{display:block}
+  .pw-form input{width:100%;border:none;background:var(--paper);color:var(--ink);border-radius:12px;padding:12px;font:inherit;margin-bottom:8px;outline:none}
+  .sync{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:16px;margin-left:6px;cursor:pointer;position:relative}
+  .sync::after{content:"";position:absolute;right:6px;bottom:6px;width:8px;height:8px;border-radius:50%;background:#7bd17b;box-shadow:0 0 0 2px rgba(0,0,0,.15)}
+  .sync.busy::after{background:var(--gold);animation:pulse 1s infinite}
+  .sync.err::after{background:#e8705a}
+  .kbd-hint{display:none}
+
+  /* ===== VERSI DESKTOP ===== */
+  @media (min-width:960px){
+    body{background:linear-gradient(180deg,var(--teal) 0,var(--sage) 320px,var(--sand) 680px,var(--gold) 100%) fixed}
+    [data-theme=dark] body{background:linear-gradient(180deg,#14203a 0,#22314a 320px,#4a3b28 720px,#3a2c1c 100%) fixed}
+    .app{max-width:1220px;padding:30px 44px 60px 150px;background:transparent!important}
+    .wall{max-width:none}
+    header{margin-bottom:22px} header h1{font-size:36px}
+    .days{max-width:600px}
+    .view{display:grid;grid-template-columns:370px minmax(0,1fr);gap:30px;align-items:start}
+    .col-l{position:sticky;top:24px}
+    .hero{height:240px}
+    .primary{width:86%}
+    #notes.list,#vehList.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+    .swipe-hint{grid-column:1/-1}
+    .clock{text-align:left;margin:0 0 16px} .clock b{font-size:66px}
+    nav{left:max(18px,calc(50% - 610px));top:50%;bottom:auto;transform:translateY(-50%);width:92px;max-width:none;flex-direction:column;gap:40px;padding:26px 0 34px;border-radius:30px;border:4px solid #6b4c32}
+    nav>button{width:58px;height:58px;font-size:23px}
+    nav>button span{top:auto;bottom:-20px;opacity:.85;background:none;padding:0;font-size:11px}
+    nav>button:hover{filter:brightness(1.12)}
+    .fab{right:max(34px,calc(50% - 570px));bottom:34px;width:66px;height:66px}
+    .overlay{align-items:center}
+    .sheet{max-width:560px;border-radius:24px;border:3px solid var(--card-b);transform:translateY(26px) scale(.97);opacity:0;transition:transform .3s var(--ease),opacity .2s}
+    .overlay.show .sheet{transform:none;opacity:1}
+    .toast{bottom:34px}
+    .item:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(74,52,36,.14)}
+    .kbd-hint{display:block}
+  }
+
   #printArea{display:none}
   @media print{
     @page{size:A4;margin:14mm}
@@ -271,11 +331,12 @@
 <div class="app">
   <header>
     <div><span class="badge" id="badge">gurun</span><h1 id="greet">Halo</h1><p id="today"></p></div>
-    <div class="hdr-r"><div class="stat" id="stat"></div><button class="theme-btn" id="themeBtn" onclick="openTheme()" title="Tema &amp; Data"></button></div>
+    <div class="hdr-r"><div class="stat" id="stat"></div><span class="sync" id="syncDot" hidden onclick="openTheme()">☁️</span><button class="theme-btn" id="themeBtn" onclick="openTheme()" title="Pengaturan"></button></div>
   </header>
   <div class="days" id="days"></div>
 
   <section id="vNotes" class="view">
+    <div class="col-l">
     <div class="hero">
       <svg viewBox="0 0 380 170" preserveAspectRatio="xMidYMid slice">
         <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop class="sky1" offset="0" stop-color="#4f9f8c"/><stop class="sky2" offset="1" stop-color="#bfe0a4"/></linearGradient></defs>
@@ -292,27 +353,35 @@
       <div class="bubble"><b id="heroQ">Apa ceritamu hari ini?</b><span id="heroS">Tulis satu hal saja.</span></div>
     </div>
     <button class="primary" onclick="openNote()">✎ TULIS CATATAN</button>
+    </div><div class="col-r">
     <div class="section-title"><h2 id="listTitle">Catatanku</h2><div class="sec-btns"><button onclick="selectDay(null)" id="allBtn">Lihat semua</button><button class="rk" onclick="openRekap()">📊 Rekap</button></div></div>
     <input class="search" id="q" placeholder="🔍  Cari catatan..." oninput="render()">
     <div class="chips" id="filters"></div>
     <div class="list" id="notes"></div>
+    </div>
   </section>
 
   <section id="vRem" class="view r" hidden>
+    <div class="col-l">
     <div class="clock"><b id="clock">00:00:00</b></div>
     <div class="notif-bar" id="notifBar"><span>🔔 Izinkan notifikasi agar pengingat muncul.</span><button onclick="askNotif()">Izinkan</button></div>
+    </div><div class="col-r">
     <div class="section-title"><h2 id="remTitle"></h2></div>
     <div id="tl"></div>
+    </div>
   </section>
 
   <section id="vVeh" class="view r" hidden>
+    <div class="col-l">
     <div class="veh-card">
       <div class="veh-top"><div class="moto">🏍️</div><div><h3 id="vehName" onclick="renameVeh()" title="Ketuk untuk ganti nama">Motorku</h3><p id="vehSub"></p></div></div>
       <div class="veh-grid" id="vehStats"></div>
     </div>
+    </div><div class="col-r">
     <div class="section-title"><h2>Riwayat</h2><button id="vehMonth"></button></div>
     <div class="chips" id="vFilters"></div>
     <div class="list" id="vehList"></div>
+    </div>
   </section>
 </div>
 
@@ -381,7 +450,8 @@
 </div>
 <div class="overlay" id="ovTheme" onclick="if(event.target===this)close_()">
   <div class="sheet">
-    <h3 class="sh-title">🎨 Tema &amp; Data</h3>
+    <h3 class="sh-title">⚙️ Pengaturan</h3>
+    <div id="acctBox"></div>
     <span class="lbl">Mode</span>
     <div class="chips" id="modePick"></div>
     <p class="hint" id="modeNote" style="text-align:left;margin:-8px 0 10px 4px">Mode diatur oleh tema yang dipakai.</p>
@@ -398,6 +468,7 @@
       <label class="btn ghost-btn" style="flex:1;text-align:center">📂 Pulihkan<input type="file" id="restoreFile" accept=".json,application/json" hidden onchange="restore(this.files[0])"></label>
     </div>
     <p class="hint" id="bkInfo"></p>
+    <p class="hint kbd-hint">⌨️ Pintasan: <b>N</b> catatan baru · <b>/</b> cari · <b>1</b>–<b>3</b> pindah tab · <b>Ctrl+Enter</b> simpan · <b>Esc</b> tutup</p>
   </div>
 </div>
 <div class="overlay" id="ovRekap" onclick="if(event.target===this)close_()">
@@ -414,6 +485,22 @@
   </div>
 </div>
 <div id="printArea"></div>
+<div class="auth" id="auth" hidden>
+  <div class="auth-card">
+    <div class="auth-logo">🏜️</div>
+    <h1>Catatan Gurun</h1>
+    <p>Catatan, jurnal, pengingat &amp; kendaraan — tersimpan di akunmu, sama di HP dan laptop.</p>
+    <div class="auth-tabs" id="authTabs"><button id="tabIn" class="on" onclick="authMode('in')">Masuk</button><button id="tabUp" onclick="authMode('up')">Daftar</button></div>
+    <form onsubmit="event.preventDefault();doAuth()">
+      <input id="aName" placeholder="Nama" autocomplete="name" maxlength="80" hidden>
+      <input id="aEmail" type="email" placeholder="Email" autocomplete="email" required>
+      <input id="aPass" type="password" placeholder="Password" autocomplete="current-password" required minlength="8">
+      <p class="auth-err" id="aErr"></p>
+      <button class="btn save" id="aBtn" type="submit">Masuk</button>
+    </form>
+    <button class="auth-skip" onclick="skipAuth()">Lanjut tanpa akun (data hanya di perangkat ini) →</button>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 <input type="date" id="pajakInput" hidden onchange="savePajak(this.value)">
 
@@ -434,29 +521,20 @@ const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const hm=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const parse=k=>{const[y,m,d]=k.split("-");return new Date(y,m-1,d)};
 let vehs=load("kendaraan"), vFilter="Semua", vPick="Bensin";
-const save=()=>{localStorage.setItem("catatan",JSON.stringify(notes));localStorage.setItem("pengingat",JSON.stringify(rems));localStorage.setItem("kendaraan",JSON.stringify(vehs))};
+const writeLocal=()=>{localStorage.setItem("catatan",JSON.stringify(notes));localStorage.setItem("pengingat",JSON.stringify(rems));localStorage.setItem("kendaraan",JSON.stringify(vehs))};
+const save=()=>{ const changed=stampChanges(); writeLocal(); if(changed){ localStorage.setItem("dirty","1"); scheduleSync(); } };
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const cls=c=>c.replace(" ","");
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 // migrasi kategori lama
 notes.forEach(n=>{ if(!CATS.includes(n.cat)) n.cat="Ide"; });
 
-if(!localStorage.getItem("seeded")){
-  const t=key(new Date());
-  notes=[
-    {id:uid(),title:"Belanja mingguan",body:"Beras, telur, sayur",cat:"To Do",date:t,updated:Date.now(),done:false},
-    {id:uid(),title:"Website toko",body:"Desain halaman produk",cat:"Project",date:t,updated:Date.now()-1000},
-    {id:uid(),title:"Laporan bulanan",body:"Kirim sebelum Jumat",cat:"Kerjaan",date:t,updated:Date.now()-2000},
-    {id:uid(),title:"Ide konten",body:"Video tips produktif 60 detik",cat:"Ide",date:t,updated:Date.now()-3000}];
-  rems=[{id:uid(),title:"Demo pengingat",date:t,time:hm(new Date(Date.now()+60000)),done:false,fired:false}];
-  save(); localStorage.setItem("seeded","1");
-}
 
 if(!localStorage.getItem("mulai")) localStorage.setItem("mulai",Date.now());
 
 function header(){
   const h=new Date().getHours();
-  $("greet").textContent=h<11?"Pagi!":h<15?"Siang!":h<19?"Sore!":"Malam!";
+  $("greet").textContent=(h<11?"Pagi":h<15?"Siang":h<19?"Sore":"Malam")+(account?", "+account.name.split(" ")[0]:"")+"!";
   $("badge").textContent=h<18&&h>=5?"☀ gurun":"☾ gurun";
   $("today").textContent=new Date().toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long"});
   const night=h>=19||h<5;
@@ -869,7 +947,15 @@ navigator.serviceWorker?.addEventListener("message",e=>{ if(e.data?.type==="noti
 function tick(){ $("clock").textContent=new Date().toLocaleTimeString("id-ID",{hour12:false}).replace(/\./g,":"); }
 let lastMin=hm(new Date());
 setInterval(()=>{ tick(); const m=hm(new Date()); if(m!==lastMin){ lastMin=m; checkRems(); if(cur==="rem") render(); } },1000);
-document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ ovNote.classList.contains("show")?saveNote():close_(); } });
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){ ovNote.classList.contains("show")?saveNote():close_(); return; }
+  if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){ if(ovNote.classList.contains("show")) saveNote(); else if(ovRem.classList.contains("show")) saveRem(); else if(ovVeh.classList.contains("show")) saveVeh(); return; }
+  // pintasan keyboard (desktop)
+  if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest("input,textarea,select")||document.querySelector(".overlay.show")||!$("auth").hidden) return;
+  if(e.key==="n"||e.key==="N"){ e.preventDefault(); ({notes:openNote,rem:openRem,veh:openVeh})[cur](); }
+  else if(e.key==="/"){ e.preventDefault(); tab("notes"); setTimeout(()=>$("q").focus(),50); }
+  else if(["1","2","3"].includes(e.key)) tab(["notes","rem","veh"][+e.key-1]);
+});
 
 /* ---- tema: mode (auto/terang/gelap) + wallpaper SVG kustom ---- */
 const mq=matchMedia("(prefers-color-scheme: dark)");
@@ -903,7 +989,7 @@ function renderThemeSheet(){
   const p=localStorage.getItem("tema")||"auto", act=localStorage.getItem("temaAktif")||"";
   $("modePick").innerHTML=[["auto","🌗 Ikut sistem"],["light","☀️ Terang"],["dark","🌙 Gelap"]].map(([k,l])=>
     `<button class="chip ${p===k?"on":""}" onclick="localStorage.setItem('tema','${k}');applyTheme();renderThemeSheet()">${l}</button>`).join("");
-  $("modeNote").hidden=!act; $("bkInfo").textContent=backupInfo();
+  $("modeNote").hidden=!act; $("bkInfo").textContent=backupInfo(); renderAcct();
   const th=loadThemes();
   $("themeGrid").innerHTML=`<button class="tcard ${act?"":"on"}" onclick="setTheme('')"><div class="thumb builtin">🏜️</div><span>Gurun (bawaan)</span></button>`
     +th.map(t=>`<button class="tcard ${act===t.id?"on":""}" onclick="setTheme('${t.id}')">
@@ -1023,6 +1109,201 @@ function exportPdf(){
   window.addEventListener("afterprint",back); setTimeout(()=>window.print(),100);
 }
 
+/* =====================================================================
+   AKUN & SINKRONISASI
+   Data tetap disimpan di perangkat (bisa offline). Jika masuk akun,
+   perubahan dikirim ke server dan digabung per item: yang terbaru menang,
+   item yang dihapus dicatat sebagai "batu nisan" agar tidak muncul lagi.
+   ===================================================================== */
+const API="api/index.php";
+const SYNC_SET=["namaKendaraan","pajakSTNK"];
+const COLLS={notes:()=>notes,rems:()=>rems,vehs:()=>vehs};
+let account=null, apiOk=false, syncing=false, syncAgain=false, syncTimer=null, syncState="", authIsUp=false;
+let snap=new Map();
+
+async function api(a,body){
+  const r=await fetch(`${API}?a=${a}`,{method:body?"POST":"GET",credentials:"same-origin",cache:"no-store",
+    headers:body?{"Content-Type":"application/json","X-App":"catatan-gurun"}:{},body:body?JSON.stringify(body):undefined});
+  if(!(r.headers.get("content-type")||"").includes("application/json")) throw Object.assign(new Error("noapi"),{noapi:true});
+  const j=await r.json();
+  if(!r.ok) throw Object.assign(new Error(j.error||"Gagal"),{status:r.status,body:j});
+  return j;
+}
+
+/* --- penanda waktu perubahan per item --- */
+const strip=o=>{ const {_t,...r}=o; return JSON.stringify(r); };
+const getTombs=()=>JSON.parse(localStorage.getItem("hapus")||"{}");
+const getSetT=()=>JSON.parse(localStorage.getItem("setT")||"{}");
+function initSnap(){
+  snap=new Map();
+  for(const [c,get] of Object.entries(COLLS)) for(const it of get()) snap.set(c+":"+it.id,strip(it));
+  for(const k of SYNC_SET) snap.set("set:"+k,localStorage.getItem(k));
+}
+function stampChanges(){
+  const now=Date.now(), tombs=getTombs(), setT=getSetT(), alive=new Set(); let changed=false;
+  for(const [c,get] of Object.entries(COLLS)) for(const it of get()){
+    const k=c+":"+it.id, v=strip(it); alive.add(k);
+    if(snap.get(k)!==v){ it._t=now; snap.set(k,v); changed=true; }
+  }
+  for(const k of [...snap.keys()]) if(!k.startsWith("set:")&&!alive.has(k)){ tombs[k.split(":")[1]]=now; snap.delete(k); changed=true; }
+  for(const k of SYNC_SET){ const v=localStorage.getItem(k); if(snap.get("set:"+k)!==v){ setT[k]=now; snap.set("set:"+k,v); changed=true; } }
+  if(changed){ localStorage.setItem("hapus",JSON.stringify(tombs)); localStorage.setItem("setT",JSON.stringify(setT)); }
+  return changed;
+}
+function payload(){
+  stampChanges();
+  const set={}, st=getSetT(); SYNC_SET.forEach(k=>set[k]={v:localStorage.getItem(k),t:st[k]||0});
+  return {v:1,notes,rems,vehs,del:getTombs(),set};
+}
+function mergeData(a,b){
+  b=b||{};
+  const del={...(a.del||{})}; for(const [id,t] of Object.entries(b.del||{})) del[id]=Math.max(del[id]||0,t);
+  const lim=Date.now()-90*864e5; for(const id in del) if(del[id]<lim) delete del[id];
+  const out={v:1,del,set:{}};
+  for(const c of Object.keys(COLLS)){
+    const m=new Map(); for(const it of (a[c]||[])) m.set(it.id,it);
+    for(const it of (b[c]||[])){ const l=m.get(it.id); if(!l||(it._t||0)>(l._t||0)) m.set(it.id,it); }
+    out[c]=[...m.values()].filter(it=>!(del[it.id]>=(it._t||0)));
+  }
+  for(const k of SYNC_SET){ const x=a.set?.[k], y=b.set?.[k]; out.set[k]=(!x||(y&&(y.t||0)>(x.t||0)))?y:x; }
+  return out;
+}
+function applyData(d){
+  notes=d.notes||[]; rems=d.rems||[]; vehs=d.vehs||[];
+  localStorage.setItem("hapus",JSON.stringify(d.del||{}));
+  const st={}; for(const k of SYNC_SET){ const x=d.set?.[k]; if(!x) continue; x.v==null?localStorage.removeItem(k):localStorage.setItem(k,x.v); st[k]=x.t||0; }
+  localStorage.setItem("setT",JSON.stringify(st));
+  writeLocal(); initSnap(); render();
+}
+function clearLocalData(){
+  notes=[]; rems=[]; vehs=[];
+  ["catatan","pengingat","kendaraan","hapus","setT","rev","lastSync","dirty",...SYNC_SET].forEach(k=>localStorage.removeItem(k));
+  initSnap();
+}
+
+/* --- kirim & ambil --- */
+function scheduleSync(){ if(!account) return; clearTimeout(syncTimer); syncTimer=setTimeout(syncNow,1500); }
+async function syncNow(){
+  if(!account) return;
+  if(syncing){ syncAgain=true; return; }
+  syncing=true; setSync("busy");
+  try{
+    for(let i=0;i<4;i++){
+      try{
+        const r=await api("push",{baseRev:+localStorage.getItem("rev")||0,data:payload()});
+        localStorage.setItem("rev",r.rev); localStorage.setItem("lastSync",Date.now()); localStorage.removeItem("dirty");
+        break;
+      }catch(e){
+        if(e.status!==409) throw e;
+        applyData(mergeData(payload(),e.body.data)); localStorage.setItem("rev",e.body.rev);   // gabung lalu coba lagi
+      }
+    }
+    setSync("ok");
+  }catch(e){
+    if(e.status===401){ account=null; setSync(""); showAuth(); }
+    else setSync("err");
+  }
+  syncing=false;
+  if(syncAgain){ syncAgain=false; syncNow(); }
+}
+async function pullNow(){
+  if(!account||syncing||document.querySelector(".overlay.show")) return;
+  try{
+    const r=await api("pull");
+    if(r.rev>(+localStorage.getItem("rev")||0)&&r.data){ applyData(mergeData(payload(),r.data)); localStorage.setItem("rev",r.rev); }
+    if(localStorage.getItem("dirty")) syncNow(); else setSync("ok");
+  }catch(e){ if(e.status===401){ account=null; showAuth(); } else setSync("err"); }
+}
+function setSync(st){
+  syncState=st;
+  const d=$("syncDot"); d.hidden=!account; d.className="sync "+(st==="busy"?"busy":st==="err"?"err":"");
+  d.title=st==="err"?"Belum tersinkron (offline?)":st==="busy"?"Menyinkronkan…":"Tersinkron";
+  if($("ovTheme").classList.contains("show")) renderAcct();
+}
+function syncText(){
+  if(syncState==="busy") return "🔄 Menyinkronkan…";
+  if(syncState==="err") return "⚠️ Belum tersinkron — akan dicoba lagi saat online";
+  const t=+localStorage.getItem("lastSync")||0; if(!t) return "☁️ Belum pernah sinkron";
+  const m=Math.round((Date.now()-t)/60000);
+  return "☁️ Tersinkron "+(m<1?"baru saja":m<60?m+" menit lalu":Math.round(m/60)+" jam lalu");
+}
+
+/* --- masuk / daftar / keluar --- */
+async function initAccount(){
+  try{
+    const r=await api("me"); account=r.user; await onLogin();
+  }catch(e){
+    if(e.noapi) return;                                   // tidak ada server (mis. GitHub Pages): mode lokal
+    if(!e.status){                                        // offline: pakai akun terakhir, sinkron saat online
+      const a=localStorage.getItem("akun"); if(a){ account=JSON.parse(a); apiOk=true; setSync("err"); render(); }
+      return;
+    }
+    apiOk=true;
+    if(e.status===401&&!localStorage.getItem("tanpaAkun")) showAuth();
+  }
+}
+async function onLogin(){
+  apiOk=true;
+  const prev=localStorage.getItem("akunId");
+  if(prev&&prev!==String(account.id)) clearLocalData();   // perangkat ini sebelumnya dipakai akun lain
+  localStorage.setItem("akunId",account.id); localStorage.setItem("akun",JSON.stringify(account)); localStorage.removeItem("tanpaAkun");
+  hideAuth(); render(); setSync("busy");
+  try{ const r=await api("pull"); if(r.data) applyData(mergeData(payload(),r.data)); localStorage.setItem("rev",r.rev); }catch(e){}
+  localStorage.setItem("dirty","1"); await syncNow();
+}
+async function showAuth(){
+  $("auth").hidden=false; $("aErr").textContent="";
+  try{ const s=await api("status"); $("tabUp").hidden=!s.allowRegister; if(!s.allowRegister) authMode("in"); }catch(e){}
+  setTimeout(()=>(authIsUp?$("aName"):$("aEmail")).focus(),100);
+}
+function hideAuth(){ $("auth").hidden=true; }
+function authMode(m){
+  authIsUp=m==="up";
+  $("tabIn").classList.toggle("on",!authIsUp); $("tabUp").classList.toggle("on",authIsUp);
+  $("aName").hidden=!authIsUp; $("aName").required=authIsUp;
+  $("aPass").placeholder=authIsUp?"Password (min. 8 karakter)":"Password";
+  $("aPass").autocomplete=authIsUp?"new-password":"current-password";
+  $("aBtn").textContent=authIsUp?"Buat akun":"Masuk"; $("aErr").textContent="";
+}
+async function doAuth(){
+  const b=$("aBtn"); b.disabled=true; $("aErr").textContent="";
+  try{
+    const body={email:$("aEmail").value.trim(),password:$("aPass").value};
+    if(authIsUp) body.name=$("aName").value.trim();
+    const r=await api(authIsUp?"register":"login",body);
+    account=r.user; $("aPass").value="";
+    await onLogin(); toast(`👋 Selamat datang, ${account.name.split(" ")[0]}!`);
+  }catch(e){ $("aErr").textContent=e.noapi||!e.status?"Tidak bisa terhubung ke server.":e.message; }
+  b.disabled=false;
+}
+function skipAuth(){ localStorage.setItem("tanpaAkun","1"); hideAuth(); }
+async function logout(){
+  if(localStorage.getItem("dirty")&&!confirm("Ada perubahan yang belum tersinkron dan akan hilang dari perangkat ini. Tetap keluar?")) return;
+  try{ await api("logout",{}); }catch(e){}
+  account=null; clearLocalData(); localStorage.removeItem("akunId"); localStorage.removeItem("akun");
+  close_(); setSync(""); render(); showAuth();
+}
+async function changePass(){
+  const o=$("pwOld").value, n=$("pwNew").value;
+  if(n.length<8) return toast("Password baru minimal 8 karakter.");
+  try{ await api("password",{old:o,new:n}); $("pwOld").value=$("pwNew").value=""; $("pwForm").classList.remove("show"); toast("🔑 Password diganti. Perangkat lain perlu masuk ulang."); }
+  catch(e){ toast(e.message); }
+}
+function renderAcct(){
+  const box=$("acctBox");
+  if(account){
+    box.innerHTML=`<span class="lbl">Akun</span><div class="acct"><div class="av">${esc(account.name[0]||"?").toUpperCase()}</div><div><b>${esc(account.name)}</b><small>${esc(account.email)}</small></div></div>
+      <p class="sync-line">${syncText()}</p>
+      <div class="acct-btns"><button class="btn ghost-btn" onclick="syncNow()">🔄 Sinkronkan</button><button class="btn ghost-btn" onclick="$('pwForm').classList.toggle('show')">🔑 Password</button><button class="btn del" onclick="logout()">Keluar</button></div>
+      <div class="pw-form" id="pwForm"><input type="password" id="pwOld" placeholder="Password lama" autocomplete="current-password"><input type="password" id="pwNew" placeholder="Password baru (min. 8)" autocomplete="new-password"><button class="btn save" style="width:100%" onclick="changePass()">Simpan password</button></div>`;
+  }else if(apiOk){
+    box.innerHTML=`<span class="lbl">Akun</span><button class="btn save" style="width:100%;margin-bottom:6px" onclick="close_();showAuth()">👤 Masuk / Daftar</button><p class="hint" style="margin-bottom:14px">Masuk agar data tersimpan di server dan sama di HP &amp; laptop.</p>`;
+  }else box.innerHTML="";
+}
+window.addEventListener("online",()=>{ if(account) syncNow(); });
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") pullNow(); });
+setInterval(pullNow,60000);
+
 /* ---- backup & pulihkan ---- */
 const BK=["catatan","pengingat","kendaraan","temaKustom","temaAktif","tema","namaKendaraan","pajakSTNK","swipeOk","seeded","mulai"];
 function backup(){
@@ -1114,7 +1395,7 @@ async function uploadTheme(file){
 /* ---- PWA ---- */
 if("serviceWorker" in navigator && location.protocol!=="file:") navigator.serviceWorker.register("sw.js");
 
-applyTheme(); tick(); render(); checkRems(); nagBackup();
+initSnap(); applyTheme(); tick(); render(); checkRems(); nagBackup(); initAccount();
 (()=>{ const q=new URLSearchParams(location.search); if(q.get("notif")){ notifAction(q.get("notif"),q.get("id"),q.get("k")); history.replaceState(null,"",location.pathname); } })();
 </script>
 </body>

@@ -1,6 +1,6 @@
 // Service worker: simpan file aplikasi agar bisa dibuka tanpa internet/server.
 // Naikkan VERSI setiap kali index.html diubah supaya cache diperbarui.
-const VERSI = "catatan-v5";
+const VERSI = "catatan-v6";
 const FILES = ["./", "index.html", "manifest.json", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "panduan-tema.md"];
 
 self.addEventListener("install", e => {
@@ -17,6 +17,7 @@ self.addEventListener("activate", e => {
 // Ambil dari jaringan dulu (supaya selalu versi terbaru), kalau gagal pakai cache.
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
+  if (new URL(e.request.url).pathname.includes("/api/")) return;   // akun & sinkronisasi: selalu langsung ke server
   e.respondWith(
     fetch(e.request)
       .then(res => {

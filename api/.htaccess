@@ -1,0 +1,5 @@
+# Lindungi file selain index.php di folder api
+Options -Indexes
+<FilesMatch "^(?!index\.php$).*$">
+  Require all denied
+</FilesMatch>

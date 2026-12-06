@@ -1,6 +1,6 @@
 // Service worker: simpan file aplikasi agar bisa dibuka tanpa internet/server.
 // Naikkan VERSI setiap kali index.html diubah supaya cache diperbarui.
-const VERSI = "catatan-v4";
+const VERSI = "catatan-v5";
 const FILES = ["./", "index.html", "manifest.json", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "panduan-tema.md"];
 
 self.addEventListener("install", e => {
@@ -28,8 +28,17 @@ self.addEventListener("fetch", e => {
   );
 });
 
-// Klik notifikasi -> buka/fokus aplikasi.
+// Klik notifikasi / tombolnya (Tunda, Selesai) -> teruskan ke aplikasi, buka kalau tertutup.
 self.addEventListener("notificationclick", e => {
   e.notification.close();
-  e.waitUntil(self.clients.matchAll({ type: "window" }).then(list => list.length ? list[0].focus() : self.clients.openWindow("./")));
+  const { id, k } = e.notification.data || {};
+  const action = e.action || "";
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+    if (list.length) {
+      if (action) list[0].postMessage({ type: "notif", action, id, k });
+      return list[0].focus();
+    }
+    const q = action ? `?notif=${action}&id=${encodeURIComponent(id)}&k=${k}` : "";
+    return self.clients.openWindow("./" + q);
+  }));
 });

@@ -19,6 +19,7 @@
     --ease:cubic-bezier(.2,.8,.2,1.2);
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
   body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:#2f6f62;color:var(--ink);display:flex;justify-content:center;min-height:100vh}
   .app{width:100%;max-width:420px;min-height:100vh;position:relative;padding:22px 18px 120px;overflow-x:hidden;
     background:linear-gradient(180deg,var(--teal) 0,var(--sage) 260px,var(--sand) 520px,var(--gold) 100%)}
@@ -165,6 +166,29 @@
   [data-theme=dark] .btn.save{background:var(--card);border-color:var(--gold);box-shadow:0 3px 0 var(--gold);color:var(--ink)}
   [data-theme=dark] .fab{background:var(--card);color:var(--ink);border-color:var(--gold)}
   [data-theme=dark] nav{border-top-color:#3a2a1c}
+
+  /* ===== KENDARAAN ===== */
+  .veh-card{background:var(--card);border:2px solid var(--card-b);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 4px 0 rgba(74,52,36,.18)}
+  .veh-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .veh-top .moto{font-size:34px;animation:float 3s ease-in-out infinite}
+  .veh-top h3{font-size:18px;font-weight:800;cursor:pointer}
+  .veh-top p{font-size:12px;color:var(--muted)}
+  .veh-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .vstat{background:rgba(255,255,255,.45);border-radius:14px;padding:10px 12px}
+  [data-theme=dark] .vstat{background:rgba(0,0,0,.18)}
+  .vstat small{display:block;font-size:11px;color:var(--muted)}
+  .vstat b{font-size:15px}
+  .vstat.warn{background:#fde1c4;outline:2px solid var(--orange)}
+  [data-theme=dark] .vstat.warn{background:#5a3a1c}
+  .bar{height:6px;border-radius:3px;background:rgba(74,52,36,.15);margin-top:6px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--green);border-radius:3px;transition:width .6s var(--ease)}
+  .vstat.warn .bar i{background:var(--orange)}
+  .i-Bensin{background:#e8705a} .i-Oli{background:#c99a2e} .i-Service{background:#6d9be0} .i-Cuci{background:#6cc7a5}
+  .money{font-weight:800;font-size:13px;color:var(--ink)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .two input{background:#fffbe2;border-radius:12px;margin-bottom:10px}
+  [data-theme=dark] .two input{background:#3b3226;color:var(--ink)}
+  .lbl{font-size:11px;color:var(--muted);margin:0 0 4px 4px;display:block}
 </style>
 </head>
 <body>
@@ -204,14 +228,41 @@
     <div class="section-title"><h2 id="remTitle"></h2></div>
     <div id="tl"></div>
   </section>
+
+  <section id="vVeh" class="view r" hidden>
+    <div class="veh-card">
+      <div class="veh-top"><div class="moto">🏍️</div><div><h3 id="vehName" onclick="renameVeh()" title="Ketuk untuk ganti nama">Motorku</h3><p id="vehSub"></p></div></div>
+      <div class="veh-grid" id="vehStats"></div>
+    </div>
+    <div class="section-title"><h2>Riwayat</h2><button id="vehMonth"></button></div>
+    <div class="chips" id="vFilters"></div>
+    <div class="list" id="vehList"></div>
+  </section>
 </div>
 
-<button class="fab" onclick="cur==='notes'?openNote():openRem()">+</button>
+<button class="fab" onclick="({notes:openNote,rem:openRem,veh:openVeh})[cur]()">+</button>
 <nav>
   <button id="nNotes" class="on" onclick="tab('notes')">📒<span>Catatan</span></button>
-  <button onclick="tab('notes');setTimeout(()=>$('q').focus(),300)">🔍<span>Cari</span></button>
   <button id="nRem" onclick="tab('rem')">⏰<span>Pengingat</span></button>
+  <button id="nVeh" onclick="tab('veh')">🏍️<span>Kendaraan</span></button>
 </nav>
+
+<div class="overlay" id="ovVeh" onclick="if(event.target===this)close_()">
+  <div class="sheet">
+    <div class="chips" id="vehPick"></div>
+    <div class="two">
+      <div><span class="lbl">Tanggal</span><input type="date" id="vDate"></div>
+      <div><span class="lbl">Biaya (Rp)</span><input type="number" inputmode="numeric" id="vCost" placeholder="0"></div>
+      <div><span class="lbl">Kilometer (odometer)</span><input type="number" inputmode="numeric" id="vKm" placeholder="mis. 12500"></div>
+      <div id="vLiterBox"><span class="lbl">Liter</span><input type="number" inputmode="decimal" step="0.01" id="vLiter" placeholder="mis. 3.5"></div>
+    </div>
+    <div class="paper"><input id="vNote" placeholder="Catatan (opsional): bengkel, merek oli..." onkeydown="if(event.key==='Enter')saveVeh()"></div>
+    <div class="row">
+      <button class="btn del" id="delVehBtn" onclick="delVeh()">Hapus</button>
+      <button class="btn save" onclick="saveVeh()">Simpan</button>
+    </div>
+  </div>
+</div>
 
 <div class="overlay" id="ovNote" onclick="if(event.target===this)saveNote()">
   <div class="sheet">
@@ -254,7 +305,8 @@ const pad=n=>String(n).padStart(2,"0");
 const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const hm=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const parse=k=>{const[y,m,d]=k.split("-");return new Date(y,m-1,d)};
-const save=()=>{localStorage.setItem("catatan",JSON.stringify(notes));localStorage.setItem("pengingat",JSON.stringify(rems))};
+let vehs=load("kendaraan"), vFilter="Semua", vPick="Bensin";
+const save=()=>{localStorage.setItem("catatan",JSON.stringify(notes));localStorage.setItem("pengingat",JSON.stringify(rems));localStorage.setItem("kendaraan",JSON.stringify(vehs))};
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const cls=c=>c.replace(" ","");
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -297,10 +349,75 @@ function renderDays(){
 function selectDay(k){ day=(day===k&&cur==="notes")?null:k; render(); }
 function tab(t){
   if(t===cur) return; cur=t;
-  for(const [v,on] of [["vNotes",t==="notes"],["vRem",t==="rem"]]){ const el=$(v); el.hidden=!on; if(on){el.style.animation="none";el.offsetHeight;el.style.animation="";} }
-  $("nNotes").classList.toggle("on",t==="notes"); $("nRem").classList.toggle("on",t==="rem"); render();
+  for(const [v,n,id] of [["vNotes","nNotes","notes"],["vRem","nRem","rem"],["vVeh","nVeh","veh"]]){
+    const el=$(v), on=t===id; el.hidden=!on; $(n).classList.toggle("on",on);
+    if(on){el.style.animation="none";el.offsetHeight;el.style.animation="";}
+  }
+  $("days").hidden=t==="veh"; render();
 }
-function render(){ header(); renderDays(); cur==="notes"?renderNotes():renderRems(); }
+function render(){ header(); renderDays(); ({notes:renderNotes,rem:renderRems,veh:renderVeh})[cur](); }
+
+/* ---- kendaraan ---- */
+const VT=["Bensin","Oli","Service","Cuci"];
+const VICON={Bensin:"⛽",Oli:"🛢️",Service:"🔧",Cuci:"🧽"};
+const OLI_KM=2000, SERVICE_KM=4000;   // jarak ganti oli & service motor (km)
+const rp=n=>"Rp "+Math.round(n||0).toLocaleString("id-ID");
+const fmtKm=n=>(+n).toLocaleString("id-ID")+" km";
+function lastOf(type){ return vehs.filter(v=>v.type===type).sort((a,b)=>b.date.localeCompare(a.date)||(b.km||0)-(a.km||0))[0]; }
+function renderVeh(){
+  $("vehName").textContent=localStorage.getItem("namaKendaraan")||"Motorku";
+  const now=new Date(), ym=key(now).slice(0,7);
+  const kmNow=Math.max(0,...vehs.map(v=>+v.km||0));
+  const month=vehs.filter(v=>v.date.startsWith(ym));
+  $("vehSub").textContent=kmNow?`Odometer terakhir ${fmtKm(kmNow)}`:"Catat km saat isi bensin agar terpantau";
+  $("vehMonth").textContent=now.toLocaleDateString("id-ID",{month:"long"})+": "+rp(month.reduce((s,v)=>s+(+v.cost||0),0));
+  const kmStat=(type,every,label)=>{
+    const l=lastOf(type);
+    if(!l||!l.km||!kmNow) return `<div class="vstat"><small>${VICON[type]} ${label}</small><b>${l?"Catat km-nya":"Belum ada"}</b></div>`;
+    const used=kmNow-l.km, pct=Math.min(100,used/every*100), left=every-used;
+    return `<div class="vstat ${left<=200?"warn":""}"><small>${VICON[type]} ${label}</small><b>${left>0?"± "+fmtKm(left)+" lagi":"Sudah waktunya!"}</b><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+  };
+  // efisiensi bensin: km di antara dua pengisian ÷ liter pengisian sebelumnya
+  const fuel=vehs.filter(v=>v.type==="Bensin"&&v.km&&v.liter).sort((a,b)=>a.km-b.km);
+  let eff="—"; if(fuel.length>1){ const a=fuel[fuel.length-2], b=fuel[fuel.length-1]; eff=((b.km-a.km)/a.liter).toFixed(1)+" km/L"; }
+  const cuci=lastOf("Cuci"), days=cuci?Math.round((parse(key(now))-parse(cuci.date))/864e5):null;
+  $("vehStats").innerHTML=kmStat("Oli",OLI_KM,"Ganti oli")+kmStat("Service",SERVICE_KM,"Service")
+    +`<div class="vstat"><small>⛽ Irit bensin</small><b>${eff}</b></div>`
+    +`<div class="vstat ${days>=14?"warn":""}"><small>🧽 Terakhir dicuci</small><b>${days===null?"Belum ada":days===0?"Hari ini ✨":days+" hari lalu"}</b></div>`;
+  $("vFilters").innerHTML=["Semua",...VT].map(c=>`<button class="chip ${vFilter===c?"on":""}" onclick="vFilter='${c}';render()">${c==="Semua"?c:VICON[c]+" "+c}</button>`).join("");
+  const list=vehs.filter(v=>vFilter==="Semua"||v.type===vFilter).sort((a,b)=>b.date.localeCompare(a.date)||(b.km||0)-(a.km||0));
+  $("vehList").innerHTML=list.length?list.map((v,i)=>{
+    const isNew=!seen.has(v.id); seen.add(v.id);
+    const detail=[v.km?fmtKm(v.km):"",v.liter?v.liter+" L":"",v.note?esc(v.note):""].filter(Boolean).join(" · ")||v.type;
+    return `<div class="item ${isNew?"enter":""}" id="v-${v.id}" style="animation-delay:${isNew?i*40:0}ms" onclick="openVeh('${v.id}')">
+      <div class="ico i-${v.type}">${VICON[v.type]}</div>
+      <div class="body"><h4>${v.type}</h4><p>${detail}</p></div>
+      <div class="side"><span class="money">${v.cost?rp(v.cost):""}</span><br>${parse(v.date).toLocaleDateString("id-ID",{day:"numeric",month:"short"})}</div></div>`}).join("")
+    :`<div class="empty"><div>🏍️</div>Belum ada catatan kendaraan.<br>Ketuk <b>+</b> untuk mencatat bensin, oli, service, atau cuci.</div>`;
+}
+function renderVehPick(){
+  $("vehPick").innerHTML=VT.map(c=>`<button class="chip ${vPick===c?"on":""}" onclick="vPick='${c}';renderVehPick()">${VICON[c]} ${c}</button>`).join("");
+  $("vLiterBox").style.visibility=vPick==="Bensin"?"visible":"hidden";
+}
+function openVeh(id){
+  editId=id||null; const v=vehs.find(x=>x.id===id);
+  vPick=v?v.type:(vFilter!=="Semua"?vFilter:"Bensin");
+  vDate.value=v?v.date:key(new Date()); vCost.value=v?.cost||""; vKm.value=v?.km||""; vLiter.value=v?.liter||""; vNote.value=v?.note||"";
+  delVehBtn.style.visibility=v?"visible":"hidden"; renderVehPick(); ovVeh.classList.add("show"); setTimeout(()=>vCost.focus(),200);
+}
+function saveVeh(){
+  if(!vDate.value) return toast("Isi tanggalnya dulu ya");
+  const data={type:vPick,date:vDate.value,cost:+vCost.value||0,km:+vKm.value||0,liter:vPick==="Bensin"?(+vLiter.value||0):0,note:vNote.value.trim()};
+  if(editId) Object.assign(vehs.find(x=>x.id===editId),data); else vehs.push({id:uid(),...data});
+  save(); close_(); render(); toast(`${VICON[vPick]} ${vPick} tercatat`);
+}
+function delVeh(){
+  const v=vehs.find(x=>x.id===editId), idx=vehs.indexOf(v); close_();
+  const el=$("v-"+v.id); if(el) el.classList.add("leave");
+  setTimeout(()=>{ if(vehs.includes(v)){ vehs.splice(vehs.indexOf(v),1); save(); render(); } },300);
+  toast("Catatan kendaraan dihapus",[["Urungkan",()=>{ if(!vehs.includes(v)) vehs.splice(idx,0,v); seen.delete(v.id); save(); render(); }]]);
+}
+function renameVeh(){ const n=prompt("Nama kendaraan:",localStorage.getItem("namaKendaraan")||"Motorku"); if(n&&n.trim()){ localStorage.setItem("namaKendaraan",n.trim()); render(); } }
 
 function renderNotes(){
   $("filters").innerHTML=["Semua",...CATS].map(c=>`<button class="chip ${filter===c?"on":""}" onclick="filter='${c}';render()">${c==="Semua"?c:ICON[c]+" "+c}</button>`).join("");
@@ -398,7 +515,7 @@ function delRem(){
   rems.splice(idx,1); save(); close_(); render();
   toast("Pengingat dihapus",[["Urungkan",()=>{ rems.splice(idx,0,r); save(); render(); }]]);
 }
-function close_(){ ovNote.classList.remove("show"); ovRem.classList.remove("show"); document.activeElement.blur(); }
+function close_(){ ovNote.classList.remove("show"); ovRem.classList.remove("show"); ovVeh.classList.remove("show"); document.activeElement.blur(); }
 
 /* ---- toast ---- */
 let toastT;
